@@ -32,6 +32,7 @@ class FeedParser {
             start: start,
             end: _date(p['DTEND']) ?? start.add(const Duration(hours: 1)),
             transparent: (p['TRANSP'] ?? '').toUpperCase() == 'TRANSPARENT',
+            categories: _text(p['CATEGORIES'] ?? ''),
           ),
         );
       } else if (props != null) {

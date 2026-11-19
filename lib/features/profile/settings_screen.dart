@@ -500,6 +500,16 @@ class SettingsScreen extends StatelessWidget {
                     ),
                   ),
                 ),
+                ListTile(
+                  leading: _buildLeadingIcon(
+                    context,
+                    Icons.sync_rounded,
+                    Colors.orange,
+                  ),
+                  title: Text(l10n.translate('moodle_import')),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => context.push('/assignments/moodle'),
+                ),
               ]),
             ],
 

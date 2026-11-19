@@ -194,7 +194,7 @@ class QuickAddParser {
       if (used[i]) continue;
       final t = norm(i);
       if (t.length < 2 || _stopWords.contains(t)) continue;
-      final match = _matchCourse(t, courses);
+      final match = matchCourse(t, courses);
       if (match != null) {
         courseId = match;
         courseToken = i;
@@ -220,10 +220,13 @@ class QuickAddParser {
   }
 
   /// Lowercase, without punctuation or Hebrew quote marks (חדו"א = חדוא).
+  static String normalize(String s) => _normalize(s);
+
   static String _normalize(String s) =>
       s.toLowerCase().replaceAll(RegExp(r'''["'״׳`.,!?:;()\[\]-]'''), '');
 
-  static String? _matchCourse(String token, List<Course> courses) {
+  /// The one course [token] (already normalized) points at, if any.
+  static String? matchCourse(String token, List<Course> courses) {
     final candidates = <String>{token};
     // Hebrew one-letter prefixes: בחדוא, לחדוא, והחדוא...
     var t = token;

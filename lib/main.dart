@@ -1,3 +1,4 @@
+import 'package:rocis_schedule/features/assignments/moodle/moodle_import_provider.dart';
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -88,6 +89,7 @@ class MyApp extends StatelessWidget {
             return AssignmentProvider(uid)..loadAssignments();
           },
         ),
+        ChangeNotifierProvider(create: (_) => MoodleImportProvider()),
         // Keeps the daily unfinished-assignments notices in step with the data.
         ProxyProvider2<
           AssignmentProvider,

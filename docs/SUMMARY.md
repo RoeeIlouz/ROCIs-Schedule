@@ -1,3 +1,15 @@
+## Moodle Assignment Import - 2026-11-19 (Patch 5 on 0.0.10+20)
+
+#### Problems & User Requirements
+* The user wanted the app to find assignments on Moodle and ask whether to import each one.
+
+#### Solutions Applied
+* **Source**: Moodle's personal calendar export link (Calendar, Export calendar, Get calendar URL), fetched with the existing `PublicIcsSource`; kept in secure storage. Web cannot fetch it (CORS), so it imports the downloaded .ics instead.
+* **Logic (`moodle/moodle_import.dart`)**: upcoming events not yet imported or turned down become candidates; titles lose "is due"/"להגשה" wording; deadlines (due, closes, הגשה, נסגר) start ticked, "opens" do not; course matched from `CATEGORIES` (now parsed into `FeedEntry.categories`) by code or name, else from title words. Imported assignments keep the event UID in the new `Assignment.externalId` (Firestore + SQLite v11), so they are never offered twice and their due date follows Moodle.
+* **UI**: `MoodleImportScreen` at `/assignments/moodle` (link setup, check now, per-item checkbox and course picker, "Import N"); banner on the Assignments screen when a check (once per run, after assignments load) finds new ones; entries in the app bar, desktop header and Settings. Turned-down UIDs are kept per device in SharedPreferences.
+* **Fix**: desktop header filter tabs are capped at 320 px instead of fixed, so the extra button doesn't overflow at 1200 px.
+* Dart-only, icon set unchanged. Covered by `moodle_import_test.dart`.
+
 ## Quick Add Assignments - 2026-11-19 (Patch 4 on 0.0.10+20)
 
 #### Problems & User Requirements

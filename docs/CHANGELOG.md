@@ -5,6 +5,14 @@ All notable user-facing changes to ROCIs Schedule are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.10+20] - 2026-11-19 (Patch 5)
+
+### Added
+- Moodle assignments: paste your Moodle calendar link and new assignments show up for you to import or skip. Imported ones follow due date changes on Moodle. On web, import the downloaded calendar file.
+
+### Fixed
+- The desktop Assignments header no longer overflows on narrower windows.
+
 ## [0.0.10+20] - 2026-11-19 (Patch 4)
 
 ### Added

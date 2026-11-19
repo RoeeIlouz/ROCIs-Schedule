@@ -1,3 +1,4 @@
+import 'package:rocis_schedule/features/assignments/moodle/moodle_import_screen.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -118,6 +119,11 @@ class AppRouter {
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) =>
             AddAssignmentScreen(assignmentToEdit: state.extra as Assignment?),
+      ),
+      GoRoute(
+        path: '/assignments/moodle',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const MoodleImportScreen(),
       ),
       GoRoute(
         path: '/events/add',

@@ -41,7 +41,7 @@ class LocalDbService {
     }
     return await openDatabase(
       path,
-      version: 10,
+      version: 11,
       onConfigure: (db) async {
         await db.execute('PRAGMA foreign_keys = ON');
       },
@@ -131,6 +131,11 @@ class LocalDbService {
         );
       } catch (_) {}
     }
+    if (oldVersion < 11) {
+      try {
+        await db.execute('ALTER TABLE assignments ADD COLUMN externalId TEXT');
+      } catch (_) {}
+    }
   }
 
   /// Local copy of attachment bytes. Deliberately has no foreign key to
@@ -210,6 +215,7 @@ class LocalDbService {
         lectureEventId TEXT,
         lectureDate TEXT,
         attachments TEXT,
+        externalId TEXT,
         FOREIGN KEY (courseId) REFERENCES courses (id) ON DELETE CASCADE
       )
     ''');

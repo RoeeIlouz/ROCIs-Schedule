@@ -1,3 +1,4 @@
+import 'package:rocis_schedule/features/assignments/moodle/moodle_import_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -27,6 +28,9 @@ Widget createTestableWidget(
     providers: [
       ChangeNotifierProvider<CourseProvider>.value(
         value: courseProvider ?? CourseProvider('test_guest'),
+      ),
+      ChangeNotifierProvider<MoodleImportProvider>(
+        create: (_) => MoodleImportProvider(),
       ),
       ChangeNotifierProvider<AssignmentProvider>.value(
         value: assignmentProvider ?? AssignmentProvider('test_guest'),

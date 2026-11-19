@@ -1,3 +1,4 @@
+import 'package:rocis_schedule/features/assignments/moodle/moodle_import_provider.dart';
 import 'package:rocis_schedule/features/assignments/quick_add_assignment_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -113,6 +114,7 @@ class _AssignmentListScreenState extends State<AssignmentListScreen> {
                       vertical: 20,
                     ),
                     children: [
+                      _buildMoodleBanner(context, l10n),
                       _buildKpiSummaryRow(
                         totalPending: totalPending,
                         dueThisWeek: dueThisWeek,
@@ -179,6 +181,11 @@ class _AssignmentListScreenState extends State<AssignmentListScreen> {
             ),
             actions: [
               IconButton(
+                icon: const Icon(Icons.sync_rounded),
+                tooltip: l10n.translate('moodle_import'),
+                onPressed: () => context.push('/assignments/moodle'),
+              ),
+              IconButton(
                 icon: const Icon(Icons.search_rounded),
                 tooltip: l10n.translate('search'),
                 onPressed: () => CommandPaletteDialog.show(context),
@@ -229,6 +236,10 @@ class _AssignmentListScreenState extends State<AssignmentListScreen> {
           ),
           body: Column(
             children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: _buildMoodleBanner(context, l10n),
+              ),
               Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,
@@ -333,6 +344,47 @@ class _AssignmentListScreenState extends State<AssignmentListScreen> {
     );
   }
 
+  /// "N new assignments on Moodle - Review", when a check found some. The
+  /// first build after the assignments load starts that check.
+  Widget _buildMoodleBanner(BuildContext context, AppLocalizations l10n) {
+    final moodle = context.watch<MoodleImportProvider>();
+    final assignmentProvider = context.read<AssignmentProvider>();
+    if (!assignmentProvider.isLoading) {
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => moodle.autoCheck(assignmentProvider),
+      );
+    }
+    final count = moodle
+        .pending(
+          context.watch<CourseProvider>().courses,
+          context.watch<AssignmentProvider>().assignments,
+        )
+        .length;
+    if (count == 0) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: GlassContainer(
+        padding: const EdgeInsets.fromLTRB(16, 4, 8, 4),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                l10n
+                    .translate('moodle_new_banner')
+                    .replaceAll('{count}', '$count'),
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+            ),
+            TextButton(
+              onPressed: () => context.push('/assignments/moodle'),
+              child: Text(l10n.translate('moodle_review')),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildDesktopAssignmentsHeader({
     required BuildContext context,
     required int totalPending,
@@ -376,25 +428,28 @@ class _AssignmentListScreenState extends State<AssignmentListScreen> {
             ),
           ),
           const SizedBox(width: 24),
-          SizedBox(
-            width: 320,
-            child: Row(
-              children: [
-                _buildFilterTab(
-                  label: l10n.translate('filter_all'),
-                  value: 'all',
-                ),
-                const SizedBox(width: 8),
-                _buildFilterTab(
-                  label: l10n.translate('filter_pending'),
-                  value: 'pending',
-                ),
-                const SizedBox(width: 8),
-                _buildFilterTab(
-                  label: l10n.translate('filter_completed'),
-                  value: 'completed',
-                ),
-              ],
+          // Up to 320 wide, narrower instead of overflowing on small windows.
+          Flexible(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 320),
+              child: Row(
+                children: [
+                  _buildFilterTab(
+                    label: l10n.translate('filter_all'),
+                    value: 'all',
+                  ),
+                  const SizedBox(width: 8),
+                  _buildFilterTab(
+                    label: l10n.translate('filter_pending'),
+                    value: 'pending',
+                  ),
+                  const SizedBox(width: 8),
+                  _buildFilterTab(
+                    label: l10n.translate('filter_completed'),
+                    value: 'completed',
+                  ),
+                ],
+              ),
             ),
           ),
           const Spacer(),
@@ -478,6 +533,17 @@ class _AssignmentListScreenState extends State<AssignmentListScreen> {
                 ),
               ),
             ],
+          ),
+          const SizedBox(width: 10),
+          IconButton.outlined(
+            icon: const Icon(Icons.sync_rounded, size: 18),
+            tooltip: l10n.translate('moodle_import'),
+            style: IconButton.styleFrom(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+            onPressed: () => context.push('/assignments/moodle'),
           ),
           const SizedBox(width: 10),
           IconButton.outlined(

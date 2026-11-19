@@ -88,6 +88,10 @@ class Assignment {
 
   final List<AssignmentAttachment> attachments;
 
+  /// Where an imported assignment came from (a Moodle calendar event UID), so
+  /// it is never offered twice and follows due date changes.
+  final String? externalId;
+
   Assignment({
     String? id,
     required this.courseId,
@@ -100,6 +104,7 @@ class Assignment {
     this.lectureEventId,
     this.lectureDate,
     this.attachments = const [],
+    this.externalId,
   }) : id = id ?? const Uuid().v4();
 
   /// Days left before an automatic priority goes up a level.
@@ -136,6 +141,7 @@ class Assignment {
       'lectureEventId': lectureEventId,
       'lectureDate': lectureDate?.toIso8601String(),
       'attachments': attachments.map((a) => a.toMap()).toList(),
+      'externalId': externalId,
     };
   }
 
@@ -177,6 +183,10 @@ class Assignment {
       lectureEventId: linked ? lectureEventId : null,
       lectureDate: linked ? parsedLectureDate : null,
       attachments: AssignmentAttachment.listFromRaw(map['attachments']),
+      externalId: switch (map['externalId']) {
+        final String v when v.isNotEmpty => v,
+        _ => null,
+      },
     );
   }
 
@@ -206,6 +216,7 @@ class Assignment {
           : (lectureEventId ?? this.lectureEventId),
       lectureDate: clearLecture ? null : (lectureDate ?? this.lectureDate),
       attachments: attachments ?? this.attachments,
+      externalId: externalId,
     );
   }
 }

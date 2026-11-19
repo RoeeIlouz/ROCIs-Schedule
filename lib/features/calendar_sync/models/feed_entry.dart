@@ -11,6 +11,9 @@ class FeedEntry {
   /// (holidays, semester markers).
   final bool transparent;
 
+  /// `CATEGORIES` - Moodle puts the course short name here.
+  final String categories;
+
   const FeedEntry({
     required this.uid,
     required this.summary,
@@ -19,6 +22,7 @@ class FeedEntry {
     this.description = '',
     this.location = '',
     this.transparent = false,
+    this.categories = '',
   });
 }
 
