@@ -1,3 +1,14 @@
+## Readable Afeka Sign-In Errors - 2026-11-21 (Patch 6 on 0.0.10+20)
+
+#### Problems & User Requirements
+* Afeka sign-in showed Android's raw `net::ERR_NAME_NOT_RESOLVED` page, which also exposed the full feed link (it carries a personal token). Switching to the public-link tab revealed the link too.
+* Root cause was outside the app: Afeka's nameservers answer A but not AAAA/HTTPS queries for yedion/sso.afeka.ac.il (SERVFAIL, EDE 22), so lookups on IPv6 networks fail.
+
+#### Solutions Applied
+* **Sign-in screen (`afeka_login_screen.dart`)**: main-frame load errors (`onReceivedError`) replace the page with a message naming only the host, tailored to server not found, offline, timeout or other, plus Try again and Edit link. Logs the host only.
+* **Settings**: the feed link is hidden in both modes with a show/hide eye button.
+* New strings in all 8 languages. Dart-only. A first build failed the Shorebird asset check: `Icons.cloud_off_rounded` appears in `lib` but only in unreachable code, so it was absent from the release font; swapped for `error_outline_rounded`, and `SelectableText` became plain `Text`.
+
 ## Moodle Assignment Import - 2026-11-19 (Patch 5 on 0.0.10+20)
 
 #### Problems & User Requirements

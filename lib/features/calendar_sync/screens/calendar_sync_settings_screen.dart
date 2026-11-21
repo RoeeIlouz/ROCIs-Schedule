@@ -33,6 +33,10 @@ class _CalendarSyncSettingsScreenState
   SyncKind _kind = SyncKind.afeka;
   bool _busy = false;
   bool _hasCookie = false;
+
+  /// The feed link carries a personal token, so it stays hidden in every mode
+  /// until the user asks to see it.
+  bool _showUrl = false;
   DateTime? _last;
 
   @override
@@ -333,10 +337,23 @@ class _CalendarSyncSettingsScreenState
               controller: _url,
               keyboardType: TextInputType.url,
               autocorrect: false,
-              obscureText: _kind == SyncKind.afeka,
+              obscureText: !_showUrl,
               decoration: InputDecoration(
                 labelText: l10n.translate('calendar_sync_feed_url'),
                 border: const OutlineInputBorder(),
+                suffixIcon: IconButton(
+                  tooltip: l10n.translate(
+                    _showUrl
+                        ? 'calendar_sync_hide_link'
+                        : 'calendar_sync_show_link',
+                  ),
+                  icon: Icon(
+                    _showUrl
+                        ? Icons.visibility_off_outlined
+                        : Icons.visibility_outlined,
+                  ),
+                  onPressed: () => setState(() => _showUrl = !_showUrl),
+                ),
               ),
             ),
             const SizedBox(height: 16),

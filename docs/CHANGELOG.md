@@ -5,6 +5,12 @@ All notable user-facing changes to ROCIs Schedule are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.10+20] - 2026-11-21 (Patch 6)
+
+### Fixed
+- Afeka sign-in now shows a clear message naming the server it couldn't reach, with Try again and Edit link, instead of the browser's raw error page.
+- Your calendar link stays hidden in both sync modes; tap the eye button to show it.
+
 ## [0.0.10+20] - 2026-11-19 (Patch 5)
 
 ### Added
