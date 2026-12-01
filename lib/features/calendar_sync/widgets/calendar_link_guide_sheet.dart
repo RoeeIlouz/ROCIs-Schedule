@@ -65,8 +65,7 @@ class CalendarLinkGuideSheet extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 4),
-                for (final (i, step) in l10n.translate(key).split('
-').indexed)
+                for (final (i, step) in l10n.translate(key).split('\n').indexed)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 4),
                     child: Text('${i + 1}. $step'),
