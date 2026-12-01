@@ -57,6 +57,9 @@ class CalendarLinkGuideSheet extends StatelessWidget {
               for (final (name, key) in platforms)
                 ExpansionTile(
                   title: Text(name),
+                  // The default expand_more glyph is not in the released
+                  // icon font; a Shorebird patch cannot add it.
+                  trailing: const Icon(Icons.keyboard_arrow_down_rounded),
                   childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                   expandedCrossAxisAlignment: CrossAxisAlignment.start,
                   children: [
