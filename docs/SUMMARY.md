@@ -1,3 +1,15 @@
+## Any School Calendar, Sharing And Tasks Integration - 2026-12-01 (Patch 7 on 0.0.10+20)
+
+#### Problems & User Requirements
+* Calendar sync led with Afeka; the apps should appeal to everyone. Sharing should bring in new users, measurably.
+* Tasks to Schedule links did nothing; Send to Tasks duplicated assignments; reminders ignored completions made in Tasks while Schedule was closed.
+
+#### Solutions Applied
+* **Calendar sync**: public link first and default, a guide for 8 platforms (`calendar_link_guide_sheet.dart`), `webcal://` normalized (`normalizeFeedUrl`).
+* **Sharing**: course Share button with a Play link tagged `utm_source=course_share`; 9:16 countdown image for one-off events (`countdown_share_card.dart`).
+* **Cross-app**: `rocisschedule://event` deep links, Day due strip, 6-hour background assignment refresh, `assignmentId` in Send to Tasks, data contract tests, large screens split into parts.
+* New strings in all 8 languages. Dart-only.
+
 ## Readable Afeka Sign-In Errors - 2026-11-21 (Patch 6 on 0.0.10+20)
 
 #### Problems & User Requirements

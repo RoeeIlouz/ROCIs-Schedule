@@ -5,6 +5,16 @@ All notable user-facing changes to ROCIs Schedule are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.10+20] - 2026-12-01 (Patch 7)
+
+### Added
+- Calendar sync works with any school system: a guide shows where to find your link in Canvas, Moodle, Classroom, Blackboard, Brightspace, Google, Outlook and iCloud; webcal links work.
+- Share a countdown image for an upcoming exam, and share course links with one tap.
+- The day view lists what is due, including ROCIs Tasks tasks.
+
+### Fixed
+- Lecture links from ROCIs Tasks open that lecture. Reminders skip assignments done in Tasks.
+
 ## [0.0.10+20] - 2026-11-21 (Patch 6)
 
 ### Fixed
