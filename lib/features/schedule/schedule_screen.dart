@@ -26,6 +26,7 @@ import 'package:rocis_schedule/features/schedule/widgets/day_due_strip.dart';
 import 'package:rocis_schedule/features/tasks/synced_tasks_provider.dart';
 import 'package:rocis_schedule/shared/widgets/account_button.dart';
 
+import 'package:rocis_schedule/shared/widgets/countdown_share_card.dart';
 part 'schedule_header.dart';
 part 'schedule_event_dialog.dart';
 part 'schedule_panels.dart';

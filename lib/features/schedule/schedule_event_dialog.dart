@@ -250,32 +250,67 @@ extension _ScheduleEventDialog on _ScheduleScreenState {
         // icon on the start side, edit on the end side. Close is the X.
         actionsAlignment: MainAxisAlignment.spaceBetween,
         actions: [
-          IconButton(
-            icon: const Icon(Icons.delete_outline_rounded),
-            color: Colors.red,
-            tooltip: l10n.translate('delete'),
-            visualDensity: VisualDensity.compact,
-            onPressed: () async {
-              Navigator.pop(ctx);
-              final confirmed = await _showDeleteConfirmation(
-                context,
-                l10n,
-                event.title,
-              );
-              if (confirmed == true && context.mounted) {
-                final provider = context.read<CourseProvider>()
-                  ..deleteEvent(event.id);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(l10n.translate('event_deleted')),
-                    action: SnackBarAction(
-                      label: l10n.translate('undo'),
-                      onPressed: () => provider.addEvent(event),
-                    ),
-                  ),
-                );
-              }
-            },
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconButton(
+                icon: const Icon(Icons.delete_outline_rounded),
+                color: Colors.red,
+                tooltip: l10n.translate('delete'),
+                visualDensity: VisualDensity.compact,
+                onPressed: () async {
+                  Navigator.pop(ctx);
+                  final confirmed = await _showDeleteConfirmation(
+                    context,
+                    l10n,
+                    event.title,
+                  );
+                  if (confirmed == true && context.mounted) {
+                    final provider = context.read<CourseProvider>()
+                      ..deleteEvent(event.id);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(l10n.translate('event_deleted')),
+                        action: SnackBarAction(
+                          label: l10n.translate('undo'),
+                          onPressed: () => provider.addEvent(event),
+                        ),
+                      ),
+                    );
+                  }
+                },
+              ),
+              // A one-off event still ahead (an exam, a deadline): share a
+              // countdown image.
+              if (!event.recurring &&
+                  daysUntil(event.startTime, DateTime.now()) >= 0)
+                IconButton(
+                  icon: const Icon(Icons.ios_share_rounded),
+                  tooltip: l10n.translate('countdown_share'),
+                  visualDensity: VisualDensity.compact,
+                  onPressed: () {
+                    Navigator.pop(ctx);
+                    CountdownShareCard.show(
+                      context,
+                      title: event.title.isNotEmpty
+                          ? event.title
+                          : (course?.name ?? ''),
+                      dateLabel: DateFormat.yMMMMEEEEd(
+                        l10n.locale.languageCode,
+                      ).format(event.startTime),
+                      date: event.startTime,
+                      color: effectiveColor,
+                      labels: CountdownLabels(
+                        daysUntil: l10n.translate('countdown_days_until'),
+                        dayUntil: l10n.translate('countdown_day_until'),
+                        today: l10n.translate('countdown_today'),
+                        madeWith: l10n.translate('countdown_made_with'),
+                        share: l10n.translate('countdown_share'),
+                      ),
+                    );
+                  },
+                ),
+            ],
           ),
           FilledButton.tonalIcon(
             icon: const Icon(Icons.edit_rounded, size: 16),
