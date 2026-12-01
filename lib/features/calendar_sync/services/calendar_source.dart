@@ -122,3 +122,24 @@ class AfekaSource implements CalendarSource {
     return _get(_client, feedUrl, cookie: cookie, loginOnHtml: true);
   }
 }
+
+/// A pasted calendar link as a fetchable URL: `webcal://` (what Apple
+/// Calendar, Outlook and many school systems hand out) becomes `https://`,
+/// and surrounding spaces or angle brackets from copied text are dropped.
+/// Null when it is not a web link.
+Uri? normalizeFeedUrl(String raw) {
+  var text = raw.trim();
+  if (text.startsWith('<') && text.endsWith('>')) {
+    text = text.substring(1, text.length - 1).trim();
+  }
+  final lower = text.toLowerCase();
+  if (lower.startsWith('webcals://')) {
+    text = 'https://${text.substring('webcals://'.length)}';
+  } else if (lower.startsWith('webcal://')) {
+    text = 'https://${text.substring('webcal://'.length)}';
+  }
+  final url = Uri.tryParse(text);
+  if (url == null || url.host.isEmpty) return null;
+  if (url.scheme != 'https' && url.scheme != 'http') return null;
+  return url;
+}

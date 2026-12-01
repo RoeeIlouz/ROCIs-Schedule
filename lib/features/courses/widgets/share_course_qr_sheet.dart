@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:qr_flutter/qr_flutter.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:rocis_schedule/features/courses/services/course_share_service.dart';
 import 'package:rocis_schedule/shared/l10n/app_localizations.dart';
 import 'package:rocis_schedule/shared/models/schedule_models.dart';
@@ -104,6 +105,28 @@ class _ShareCourseQrSheetState extends State<ShareCourseQrSheet> {
       return _cloudPayload ?? _offlinePayload;
     }
     return _offlinePayload;
+  }
+
+  /// Store link with an install referrer, so Play Console can count the
+  /// installs that course shares bring in.
+  static const String _playUrl =
+      'https://play.google.com/store/apps/details?id=com.rocisapps.schedule'
+      '&referrer=utm_source%3Dcourse_share%26utm_medium%3Dshare';
+
+  Future<void> _shareLink(BuildContext context, AppLocalizations l10n) async {
+    HapticFeedback.lightImpact();
+    final name = widget.course.name;
+    final text = [
+      name,
+      _currentPayload,
+      '',
+      l10n.translate('share_footer').replaceAll('{url}', _playUrl),
+    ].join('\n');
+    try {
+      await SharePlus.instance.share(ShareParams(text: text, subject: name));
+    } catch (_) {
+      if (context.mounted) _copyToClipboard(context, l10n);
+    }
   }
 
   void _copyToClipboard(BuildContext context, AppLocalizations l10n) {
@@ -346,7 +369,18 @@ class _ShareCourseQrSheetState extends State<ShareCourseQrSheet> {
                 ),
                 const SizedBox(height: 20),
 
-                // Action Button: Copy QR Data
+                // Actions: share the link (with a store link for those
+                // without the app), or copy it.
+                SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: FilledButton.icon(
+                    onPressed: () => _shareLink(context, l10n),
+                    icon: const Icon(Icons.share_rounded, size: 18),
+                    label: Text(l10n.translate('share_link')),
+                  ),
+                ),
+                const SizedBox(height: 8),
                 SizedBox(
                   width: double.infinity,
                   height: 48,

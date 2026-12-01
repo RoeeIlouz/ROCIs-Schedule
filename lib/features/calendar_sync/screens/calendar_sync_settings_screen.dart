@@ -16,6 +16,8 @@ import 'package:rocis_schedule/features/calendar_sync/services/sync_scheduler.da
 import 'package:rocis_schedule/features/calendar_sync/services/sync_store.dart';
 import 'package:rocis_schedule/features/courses/course_provider.dart';
 import 'package:rocis_schedule/shared/l10n/app_localizations.dart';
+import 'package:rocis_schedule/features/calendar_sync/services/calendar_source.dart';
+import 'package:rocis_schedule/features/calendar_sync/widgets/calendar_link_guide_sheet.dart';
 
 class CalendarSyncSettingsScreen extends StatefulWidget {
   const CalendarSyncSettingsScreen({super.key});
@@ -30,7 +32,7 @@ class _CalendarSyncSettingsScreenState
   final _config = SyncConfig();
   final _store = SyncStore();
   final _url = TextEditingController();
-  SyncKind _kind = SyncKind.afeka;
+  SyncKind _kind = SyncKind.publicIcs;
   bool _busy = false;
   bool _hasCookie = false;
 
@@ -67,8 +69,9 @@ class _CalendarSyncSettingsScreenState
   }
 
   Future<bool> _save(CourseProvider provider) async {
-    final url = Uri.tryParse(_url.text.trim());
-    if (url == null || !url.hasScheme || url.host.isEmpty) return false;
+    final url = normalizeFeedUrl(_url.text);
+    if (url == null) return false;
+    if (_url.text.trim() != url.toString()) _url.text = url.toString();
     await _config.enable(
       kind: _kind,
       userId: provider.userId,
@@ -82,7 +85,7 @@ class _CalendarSyncSettingsScreenState
     final ok = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         builder: (_) => AfekaLoginScreen(
-          feedUrl: Uri.parse(_url.text.trim()),
+          feedUrl: normalizeFeedUrl(_url.text)!,
           config: _config,
         ),
       ),
@@ -321,12 +324,12 @@ class _CalendarSyncSettingsScreenState
             SegmentedButton<SyncKind>(
               segments: [
                 ButtonSegment(
-                  value: SyncKind.afeka,
-                  label: Text(l10n.translate('calendar_sync_afeka')),
-                ),
-                ButtonSegment(
                   value: SyncKind.publicIcs,
                   label: Text(l10n.translate('calendar_sync_public')),
+                ),
+                ButtonSegment(
+                  value: SyncKind.afeka,
+                  label: Text(l10n.translate('calendar_sync_afeka')),
                 ),
               ],
               selected: {_kind},
@@ -356,6 +359,15 @@ class _CalendarSyncSettingsScreenState
                 ),
               ),
             ),
+            if (_kind == SyncKind.publicIcs)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  onPressed: () => CalendarLinkGuideSheet.show(context),
+                  icon: const Icon(Icons.help_outline_rounded, size: 18),
+                  label: Text(l10n.translate('cal_guide_title')),
+                ),
+              ),
             const SizedBox(height: 16),
             if (_kind == SyncKind.afeka)
               FilledButton.icon(
