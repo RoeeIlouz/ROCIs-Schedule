@@ -20,6 +20,9 @@ class MoodleImportProvider extends ChangeNotifier {
   static const _dismissedKey = 'moodle.dismissed';
   static const _maxDismissed = 1000;
 
+  /// Moodle course name -> app course id, learned from the user's choices.
+  static const _courseMapKey = 'moodle.courseMap';
+
   final FlutterSecureStorage _secure;
   final Future<FetchResult> Function(Uri url)? _fetchOverride;
 
@@ -31,6 +34,7 @@ class MoodleImportProvider extends ChangeNotifier {
 
   List<FeedEntry> _entries = const [];
   Set<String> _dismissed = {};
+  final Map<String, String> _learned = {};
   bool _loadedPrefs = false;
   bool _hasUrl = false;
   bool _checking = false;
@@ -55,6 +59,7 @@ class MoodleImportProvider extends ChangeNotifier {
     assignments: assignments,
     dismissed: _dismissed,
     now: DateTime.now(),
+    learned: _learned,
   );
 
   Future<void> _ensureLoaded() async {
@@ -63,6 +68,10 @@ class MoodleImportProvider extends ChangeNotifier {
     try {
       final prefs = await SharedPreferences.getInstance();
       _dismissed = (prefs.getStringList(_dismissedKey) ?? const []).toSet();
+      for (final line in prefs.getStringList(_courseMapKey) ?? const []) {
+        final tab = line.indexOf('\t');
+        if (tab > 0) _learned[line.substring(0, tab)] = line.substring(tab + 1);
+      }
     } catch (_) {}
     _hasUrl = (await _readUrl()) != null;
   }
@@ -180,6 +189,7 @@ class MoodleImportProvider extends ChangeNotifier {
         _dismissed.add(c.uid);
         continue;
       }
+      if (c.courseHint.isNotEmpty) _learned[c.courseHint] = courseId;
       await assignments.addAssignment(
         Assignment(
           courseId: courseId,
@@ -191,6 +201,12 @@ class MoodleImportProvider extends ChangeNotifier {
       added++;
     }
     await _saveDismissed();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList(_courseMapKey, [
+        for (final e in _learned.entries) '${e.key}\t${e.value}',
+      ]);
+    } catch (_) {}
     notifyListeners();
     return added;
   }

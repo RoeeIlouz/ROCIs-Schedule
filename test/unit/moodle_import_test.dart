@@ -148,6 +148,122 @@ void main() {
     );
   });
 
+  group('Afeka-style events', () {
+    final afeka = [
+      _c('phys', 'פיזיקה מכניקה', ''),
+      _c('calc', 'חשבון דיפרנציאלי ואינטגרלי 1', ''),
+      _c('prog', 'מבוא לתכנות', '271082600'),
+    ];
+    const physA = 'פיזיקה-מכניקה - מרוכז - 279090300-0-20271';
+    const physB = 'פיזיקה-מכניקה - 279090304-1-20271';
+
+    List<MoodleCandidate> runA(
+      List<FeedEntry> entries, {
+      Set<String> dismissed = const {},
+      Map<String, String> learned = const {},
+    }) => MoodleImport.candidates(
+      entries: entries,
+      courses: afeka,
+      assignments: const [],
+      dismissed: dismissed,
+      now: now,
+      learned: learned,
+    );
+
+    test('titles lose Moodle wording', () {
+      expect(
+        MoodleImport.cleanTitle('תאריך הגשה תרגיל בית 10- גרביטציה'),
+        'תרגיל בית 10- גרביטציה',
+      );
+      expect(MoodleImport.cleanTitle("יש להגיש את 'מטלה 3'"), 'מטלה 3');
+      expect(
+        MoodleImport.cleanTitle("יש להגיש את 'הגשה 4 ליום ד', 25.11.2026'"),
+        "הגשה 4 ליום ד', 25.11.2026",
+      );
+      expect(
+        MoodleImport.cleanTitle('נפתח ב תרגיל 04 - מטריצות הפיכות'),
+        'תרגיל 04 - מטריצות הפיכות',
+      );
+      expect(MoodleImport.cleanTitle('שאלה 1 submission is due'), 'שאלה 1');
+    });
+
+    test('"יש להגיש" is a deadline, "נפתח ב" is not', () {
+      final r = runA([
+        _e(
+          'a',
+          "יש להגיש את 'מטלה 3'",
+          DateTime(2026, 11, 20),
+          categories: physB,
+        ),
+        _e('b', 'נפתח ב תרגיל 9', DateTime(2026, 11, 21), categories: physB),
+      ]);
+      expect(r[0].isDeadline, isTrue);
+      expect(r[1].isDeadline, isFalse);
+    });
+
+    test('the same activity in two sections is offered once', () {
+      final at = DateTime(2026, 11, 21, 6, 40);
+      final r = runA([
+        _e('s1', 'תאריך הגשה תרגיל בית 10', at, categories: physA),
+        _e('s2', 'תאריך הגשה תרגיל בית 10', at, categories: physB),
+      ]);
+      expect(r.length, 1);
+      expect(r.single.courseHint, 'פיזיקה-מכניקה');
+      expect(r.single.courseId, 'phys');
+      // Turning down one copy hides both.
+      expect(
+        runA(
+          [
+            _e('s1', 'תאריך הגשה תרגיל בית 10', at, categories: physA),
+            _e('s2', 'תאריך הגשה תרגיל בית 10', at, categories: physB),
+          ],
+          dismissed: {'s1'},
+        ),
+        isEmpty,
+      );
+    });
+
+    test('course by number, and remembered choices win', () {
+      final r = runA(
+        [
+          _e(
+            'p',
+            'שאלה 1 submission is due',
+            DateTime(2026, 11, 24, 23, 59),
+            categories: 'מבוא לתכנות - מרוכז - 271082600-0-20271',
+          ),
+          _e(
+            'c',
+            "יש להגיש את 'הגשה 4'",
+            DateTime(2026, 11, 25, 23, 59),
+            categories: 'חשבון דיפרנציאלי אינטגרלי1 - 279090109-1-20271',
+          ),
+        ],
+        learned: {'חשבון דיפרנציאלי אינטגרלי1': 'calc'},
+      );
+      expect(r[0].courseId, 'prog');
+      expect(r[1].courseId, 'calc');
+    });
+
+    test('Moodle calculus matches a course named חדו"א', () {
+      final r = MoodleImport.candidates(
+        entries: [
+          _e(
+            'c',
+            "יש להגיש את 'הגשה 4'",
+            DateTime(2026, 11, 25, 23, 59),
+            categories: 'חשבון דיפרנציאלי אינטגרלי1 - 279090109-1-20271',
+          ),
+        ],
+        courses: [_c('hedva', 'חדו"א 1', ''), _c('phys', 'פיזיקה', '')],
+        assignments: const [],
+        dismissed: const {},
+        now: now,
+      );
+      expect(r.single.courseId, 'hedva');
+    });
+  });
+
   test('externalId round-trips and survives copyWith', () {
     final a = Assignment(
       courseId: 'calc',
