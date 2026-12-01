@@ -3,6 +3,7 @@ import 'dart:ui' show Locale;
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
+import 'package:rocis_schedule/features/assignments/assignment_refresh_scheduler.dart';
 import 'package:rocis_schedule/features/calendar_sync/services/calendar_sync_service.dart';
 import 'package:rocis_schedule/features/calendar_sync/services/sync_config.dart';
 import 'package:rocis_schedule/features/calendar_sync/services/sync_notifier.dart';
@@ -18,10 +19,15 @@ const _uniqueName = 'calendar-sync';
 const _taskName = 'calendarSync';
 const _platformTimeout = Duration(seconds: 2);
 
-/// Background entry point. Skips all UI setup: only what sync needs.
+/// Background entry point for every Workmanager job (Workmanager takes one
+/// dispatcher). Skips all UI setup: only what each job needs.
 @pragma('vm:entry-point')
 void calendarSyncDispatcher() {
-  Workmanager().executeTask((task, inputData) => SyncScheduler.runBackground());
+  Workmanager().executeTask(
+    (task, inputData) => task == AssignmentRefreshScheduler.taskName
+        ? AssignmentRefreshScheduler.runBackground()
+        : SyncScheduler.runBackground(),
+  );
 }
 
 class SyncScheduler {

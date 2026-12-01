@@ -13,6 +13,7 @@ import 'package:rocis_schedule/shared/theme/theme_provider.dart';
 import 'package:rocis_schedule/shared/router.dart';
 import 'package:rocis_schedule/features/auth/auth_service.dart';
 import 'package:rocis_schedule/features/courses/course_provider.dart';
+import 'package:rocis_schedule/features/assignments/assignment_refresh_scheduler.dart';
 import 'package:rocis_schedule/features/assignments/assignment_reminder_service.dart';
 import 'package:rocis_schedule/features/assignments/assignment_provider.dart';
 import 'package:rocis_schedule/features/tasks/synced_tasks_provider.dart';
@@ -43,6 +44,10 @@ void main() async {
   } catch (e) {
     debugPrint('main(): NotificationService initialization error: $e');
   }
+
+  // Re-plans assignment reminders in the background, so one marked done in
+  // ROCIs Tasks stops reminding even while this app stays closed.
+  unawaited(AssignmentRefreshScheduler.registerPeriodic());
 
   final authService = AuthService();
   final themeProvider = ThemeProvider();

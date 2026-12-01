@@ -12,6 +12,7 @@ import 'package:rocis_schedule/features/schedule/add_event_screen.dart';
 import 'package:rocis_schedule/features/assignments/add_assignment_screen.dart';
 import 'package:rocis_schedule/shared/models/assignment_model.dart';
 import 'package:rocis_schedule/shared/models/schedule_models.dart';
+import 'package:rocis_schedule/shared/services/deep_link.dart';
 import 'package:rocis_schedule/shared/widgets/main_navigation_wrapper.dart';
 
 class AppRouter {
@@ -29,6 +30,8 @@ class AppRouter {
     // only needed to sync across devices.
     initialLocation: _initialLocation,
     navigatorKey: _rootNavigatorKey,
+    // rocisschedule:// links from ROCIs Tasks (open a lecture, a tab).
+    redirect: (context, state) => ScheduleDeepLink.redirect(state.uri),
     routes: [
       GoRoute(path: '/', redirect: (context, state) => '/schedule'),
       GoRoute(

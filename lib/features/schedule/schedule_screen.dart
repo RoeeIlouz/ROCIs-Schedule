@@ -18,9 +18,12 @@ import 'package:rocis_schedule/shared/widgets/command_palette_dialog.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 import 'package:go_router/go_router.dart';
 import 'package:rocis_schedule/shared/services/cross_app_bridge_service.dart';
+import 'package:rocis_schedule/shared/services/deep_link.dart';
 import 'package:rocis_schedule/features/schedule/widgets/weekly_timetable_grid.dart';
 import 'package:rocis_schedule/features/schedule/widgets/schedule_empty_states.dart';
 import 'package:rocis_schedule/features/schedule/widgets/exam_countdown_sheet.dart';
+import 'package:rocis_schedule/features/schedule/widgets/day_due_strip.dart';
+import 'package:rocis_schedule/features/tasks/synced_tasks_provider.dart';
 import 'package:rocis_schedule/shared/widgets/account_button.dart';
 
 class ScheduleScreen extends StatefulWidget {
@@ -45,10 +48,62 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
   void initState() {
     super.initState();
     _loadMobileViewPreference();
+    ScheduleDeepLink.pendingEvent.addListener(_onPendingEvent);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || kIsWeb) return;
       SyncScheduler.syncIfDue(
         context.read<CourseProvider>(),
+        AppLocalizations.of(context)!,
+      );
+    });
+  }
+
+  @override
+  void dispose() {
+    ScheduleDeepLink.pendingEvent.removeListener(_onPendingEvent);
+    super.dispose();
+  }
+
+  void _onPendingEvent() {
+    if (mounted) setState(() {});
+  }
+
+  /// Opens the event a rocisschedule://event link asked for, on its session's
+  /// day, once the schedule has loaded.
+  void _openPendingEvent(CourseProvider courseProvider) {
+    final link = ScheduleDeepLink.pendingEvent.value;
+    if (link == null || courseProvider.isLoading) return;
+    ScheduleDeepLink.pendingEvent.value = null;
+
+    final event = courseProvider.events
+        .where((e) => e.id == link.eventId)
+        .firstOrNull;
+    if (event == null) return;
+    final courses = {for (final c in courseProvider.courses) c.id: c};
+
+    var day = link.day;
+    if (day == null) {
+      if (!event.recurring) {
+        day = DateUtils.dateOnly(event.startTime);
+      } else {
+        // The next time the class meets, starting today.
+        final today = DateUtils.dateOnly(DateTime.now());
+        for (var i = 0; i < 28 && day == null; i++) {
+          final d = today.add(Duration(days: i));
+          if (courseProvider.occursOn(event, d, courses)) day = d;
+        }
+        day ??= today;
+      }
+    }
+
+    setState(() => _selectedDate = day!);
+    if (_isMobileWeekView) _setMobileWeekView(false);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _showEventDetailsDialog(
+        context,
+        event,
+        courses[event.courseId],
         AppLocalizations.of(context)!,
       );
     });
@@ -95,6 +150,12 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
           ),
         ),
       );
+    }
+
+    if (ScheduleDeepLink.pendingEvent.value != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _openPendingEvent(courseProvider);
+      });
     }
 
     final courses = {for (var c in courseProvider.courses) c.id: c};
@@ -186,6 +247,12 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
             if (!isFirstRun) ...[
               _buildFilterChips(l10n),
               const SizedBox(height: 8),
+              DayDueStrip(
+                day: _selectedDate,
+                assignments: context.watch<AssignmentProvider>().assignments,
+                tasks: context.watch<SyncedTasksProvider?>()?.tasks ?? const [],
+                courses: courses,
+              ),
             ],
             Expanded(child: dayBody),
           ],

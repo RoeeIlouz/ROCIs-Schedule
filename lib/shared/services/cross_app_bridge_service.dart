@@ -39,6 +39,9 @@ class CrossAppBridgeService {
   }) async {
     try {
       final queryParams = <String, String>{
+        // ROCIs Tasks already lists the user's assignments when it is signed
+        // in to Schedule too: the id lets it open that one, not copy it.
+        'assignmentId': assignment.id,
         'title': assignment.title,
         'dueDate': assignment.dueDate.toIso8601String(),
         'priority': assignment.effectivePriority().name,
