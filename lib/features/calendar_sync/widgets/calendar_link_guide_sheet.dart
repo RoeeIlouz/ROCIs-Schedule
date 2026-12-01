@@ -54,23 +54,24 @@ class CalendarLinkGuideSheet extends StatelessWidget {
                 style: theme.textTheme.bodyMedium,
               ),
               const SizedBox(height: 12),
-              for (final (name, key) in platforms)
-                ExpansionTile(
-                  title: Text(name),
-                  // The default expand_more glyph is not in the released
-                  // icon font; a Shorebird patch cannot add it.
-                  trailing: const Icon(Icons.keyboard_arrow_down_rounded),
-                  childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                  expandedCrossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    for (final (i, step)
-                        in l10n.translate(key).split('\n').indexed)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 6),
-                        child: Text('${i + 1}. $step'),
-                      ),
-                  ],
+              // Plain sections, not ExpansionTile: its expand_more glyph is
+              // not in the released icon font, which a patch cannot change.
+              for (final (name, key) in platforms) ...[
+                const SizedBox(height: 12),
+                Text(
+                  name,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
+                const SizedBox(height: 4),
+                for (final (i, step) in l10n.translate(key).split('
+').indexed)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 4),
+                    child: Text('${i + 1}. $step'),
+                  ),
+              ],
               const SizedBox(height: 12),
               Text(
                 l10n.translate('cal_guide_footer'),
