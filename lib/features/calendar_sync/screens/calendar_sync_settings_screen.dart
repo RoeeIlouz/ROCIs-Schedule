@@ -364,7 +364,7 @@ class _CalendarSyncSettingsScreenState
                 alignment: AlignmentDirectional.centerStart,
                 child: TextButton.icon(
                   onPressed: () => CalendarLinkGuideSheet.show(context),
-                  icon: const Icon(Icons.help_outline_rounded, size: 18),
+                  icon: const Icon(Icons.info_outline_rounded, size: 18),
                   label: Text(l10n.translate('cal_guide_title')),
                 ),
               ),

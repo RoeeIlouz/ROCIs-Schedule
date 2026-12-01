@@ -87,7 +87,7 @@ class CountdownShareCard extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               FilledButton.icon(
-                icon: const Icon(Icons.share_rounded, size: 18),
+                icon: const Icon(Icons.ios_share_rounded, size: 18),
                 label: Text(labels.share),
                 onPressed: () async {
                   HapticFeedback.lightImpact();

@@ -376,7 +376,7 @@ class _ShareCourseQrSheetState extends State<ShareCourseQrSheet> {
                   height: 48,
                   child: FilledButton.icon(
                     onPressed: () => _shareLink(context, l10n),
-                    icon: const Icon(Icons.share_rounded, size: 18),
+                    icon: const Icon(Icons.ios_share_rounded, size: 18),
                     label: Text(l10n.translate('share_link')),
                   ),
                 ),
