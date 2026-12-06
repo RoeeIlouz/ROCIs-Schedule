@@ -44,6 +44,13 @@ class SyncConfig {
     await _write(_url, feedUrl);
   }
 
+  /// Hands a calendar set up while signed out to the account the guest data
+  /// moves into, so its classes keep syncing after sign-in.
+  Future<void> transferOwner({required String from, required String to}) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getString(_uid) == from) await prefs.setString(_uid, to);
+  }
+
   Future<void> disable() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_kind, SyncKind.off.name);

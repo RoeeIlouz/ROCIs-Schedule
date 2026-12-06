@@ -20,7 +20,17 @@ import 'package:rocis_schedule/features/calendar_sync/services/calendar_source.d
 import 'package:rocis_schedule/features/calendar_sync/widgets/calendar_link_guide_sheet.dart';
 
 class CalendarSyncSettingsScreen extends StatefulWidget {
-  const CalendarSyncSettingsScreen({super.key});
+  const CalendarSyncSettingsScreen({
+    super.key,
+    this.initialUrl,
+    this.initialKind,
+  });
+
+  /// A link pasted on the first-launch welcome: filled in and synced at once.
+  final String? initialUrl;
+
+  /// Opens on this source (e.g. Afeka from the welcome) instead of the saved one.
+  final SyncKind? initialKind;
 
   @override
   State<CalendarSyncSettingsScreen> createState() =>
@@ -53,19 +63,36 @@ class _CalendarSyncSettingsScreenState
     super.dispose();
   }
 
+  bool _initialHandled = false;
+
   Future<void> _load() async {
-    final kind = await _config.kind();
-    final url = await _config.feedUrl();
-    final cookie = await _config.cookieHeader();
-    final source = await _config.buildSource();
+    final provider = context.read<CourseProvider>();
+    // The setup is per device; it belongs to whoever saved it. Another
+    // account on the same phone starts from a blank form.
+    final owner = await _config.userId();
+    final mine = owner == null || owner == provider.userId;
+    final kind = mine ? await _config.kind() : SyncKind.off;
+    final url = mine ? await _config.feedUrl() : null;
+    final cookie = mine ? await _config.cookieHeader() : null;
+    final source = mine ? await _config.buildSource() : null;
     final last = source == null ? null : await _store.lastSync(source.id);
     if (!mounted) return;
     setState(() {
       if (kind != SyncKind.off) _kind = kind;
+      if (widget.initialKind != null) _kind = widget.initialKind!;
       _url.text = url ?? '';
       _hasCookie = cookie != null;
       _last = last;
     });
+    final initial = widget.initialUrl;
+    if (initial != null && !_initialHandled) {
+      _initialHandled = true;
+      setState(() {
+        _kind = SyncKind.publicIcs;
+        _url.text = initial;
+      });
+      await _syncNow(provider);
+    }
   }
 
   Future<bool> _save(CourseProvider provider) async {

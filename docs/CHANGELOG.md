@@ -5,6 +5,16 @@ All notable user-facing changes to ROCIs Schedule are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.10+20] - 2026-12-02 (Patch 8)
+
+### Added
+- New installs start on a "Bring in your school calendar" screen: paste your link (or import the file on the web), or start from Moodle.
+- Class reminders now notify before each class and exam (off when Google Calendar sync already reminds).
+- Assignments suggests ROCIs Tasks for other to-dos. Countdown images and course QR codes show the app's link.
+
+### Fixed
+- Another account on the same phone no longer sees or syncs your school calendar link.
+
 ## [0.0.10+20] - 2026-12-01 (Patch 7)
 
 ### Added

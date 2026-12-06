@@ -306,6 +306,7 @@ extension _ScheduleEventDialog on _ScheduleScreenState {
                         today: l10n.translate('countdown_today'),
                         madeWith: l10n.translate('countdown_made_with'),
                         share: l10n.translate('countdown_share'),
+                        link: 'rocisapps.com/schedule',
                       ),
                     );
                   },

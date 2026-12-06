@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
+import 'package:rocis_schedule/features/calendar_sync/services/sync_config.dart';
 import 'package:rocis_schedule/features/courses/course_provider.dart';
 import 'package:rocis_schedule/shared/models/assignment_model.dart';
 import 'package:rocis_schedule/shared/models/schedule_models.dart';
@@ -74,6 +75,11 @@ class GuestDataMigrator {
         );
       }
 
+      try {
+        await SyncConfig().transferOwner(from: guestUserId, to: uid);
+      } catch (e) {
+        debugPrint('GuestDataMigrator: calendar setup not moved: $e');
+      }
       await LocalDbService.deleteDatabaseFor(guestUserId);
     } catch (e) {
       // Keep the guest database so a later sign-in can retry.

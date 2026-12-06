@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rocis_schedule/features/auth/login_screen.dart';
 import 'package:rocis_schedule/features/auth/register_screen.dart';
+import 'package:rocis_schedule/features/onboarding/calendar_welcome_screen.dart';
+import 'package:rocis_schedule/features/onboarding/first_run.dart';
 import 'package:rocis_schedule/features/onboarding/onboarding_screen.dart';
 import 'package:rocis_schedule/features/onboarding/profile_setup_screen.dart';
 import 'package:rocis_schedule/features/courses/add_course_screen.dart';
@@ -31,7 +33,13 @@ class AppRouter {
     initialLocation: _initialLocation,
     navigatorKey: _rootNavigatorKey,
     // rocisschedule:// links from ROCIs Tasks (open a lecture, a tab).
-    redirect: (context, state) => ScheduleDeepLink.redirect(state.uri),
+    // On a first launch the timetable waits behind the calendar link welcome.
+    redirect: (context, state) {
+      final deepLink = ScheduleDeepLink.redirect(state.uri);
+      if (deepLink != null) return deepLink;
+      if (FirstRun.pending && state.uri.path == '/schedule') return '/welcome';
+      return null;
+    },
     routes: [
       GoRoute(path: '/', redirect: (context, state) => '/schedule'),
       GoRoute(
@@ -43,6 +51,11 @@ class AppRouter {
         path: '/register',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const RegisterScreen(),
+      ),
+      GoRoute(
+        path: '/welcome',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const CalendarWelcomeScreen(),
       ),
       GoRoute(
         path: '/onboarding',

@@ -11,6 +11,7 @@ import 'package:go_router/go_router.dart';
 import 'package:rocis_schedule/features/courses/course_provider.dart';
 import 'package:rocis_schedule/shared/services/sync_service.dart';
 import 'package:rocis_schedule/shared/services/notification_service.dart';
+import 'package:rocis_schedule/features/courses/class_reminder_service.dart';
 import 'package:rocis_schedule/features/assignments/assignment_reminder_service.dart';
 import 'package:rocis_schedule/shared/services/cross_app_bridge_service.dart';
 import 'package:rocis_schedule/shared/services/ics_import_service.dart';
@@ -334,6 +335,7 @@ class SettingsScreen extends StatelessWidget {
                     await NotificationService().cancelAll();
                     // cancelAll also clears the assignment notices.
                     if (context.mounted) {
+                      context.read<ClassReminderService>().invalidate();
                       await context.read<AssignmentReminderService>().resync();
                     }
                   }

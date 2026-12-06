@@ -276,6 +276,50 @@ class NotificationService {
     }
   }
 
+  /// Schedules a "class starts soon" notice. Exact when the exact-alarm
+  /// permission is granted, otherwise inexact (may be a few minutes late).
+  Future<void> scheduleClassReminder({
+    required int id,
+    required String title,
+    required String body,
+    required DateTime when,
+  }) async {
+    if (!_isInitialized || !when.isAfter(DateTime.now())) return;
+    const details = NotificationDetails(
+      android: AndroidNotificationDetails(
+        'rocis_schedule_channel',
+        'Class & Exam Reminders',
+        channelDescription: 'Notifications for upcoming classes and exams',
+        importance: Importance.high,
+        priority: Priority.high,
+      ),
+      iOS: DarwinNotificationDetails(
+        presentAlert: true,
+        presentBadge: true,
+        presentSound: true,
+      ),
+    );
+    final date = tz.TZDateTime.from(when, tz.local);
+    for (final mode in [
+      AndroidScheduleMode.exactAllowWhileIdle,
+      AndroidScheduleMode.inexactAllowWhileIdle,
+    ]) {
+      try {
+        await _notificationsPlugin.zonedSchedule(
+          id: id,
+          title: title,
+          body: body,
+          scheduledDate: date,
+          notificationDetails: details,
+          androidScheduleMode: mode,
+        );
+        return;
+      } catch (e) {
+        debugPrint('NotificationService: class reminder ($mode) failed: $e');
+      }
+    }
+  }
+
   Future<void> cancelReminder(int id) async {
     if (!_isInitialized) return;
     try {

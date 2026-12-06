@@ -13,6 +13,8 @@ import 'package:rocis_schedule/shared/theme/theme_provider.dart';
 import 'package:rocis_schedule/shared/router.dart';
 import 'package:rocis_schedule/features/auth/auth_service.dart';
 import 'package:rocis_schedule/features/courses/course_provider.dart';
+import 'package:rocis_schedule/features/courses/class_reminder_service.dart';
+import 'package:rocis_schedule/features/onboarding/first_run.dart';
 import 'package:rocis_schedule/features/assignments/assignment_refresh_scheduler.dart';
 import 'package:rocis_schedule/features/assignments/assignment_reminder_service.dart';
 import 'package:rocis_schedule/features/assignments/assignment_provider.dart';
@@ -26,6 +28,9 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Before anything else writes settings: an empty store means a new install.
+  await FirstRun.load();
 
   if (kIsWeb) {
     databaseFactory = databaseFactoryFfiWeb;
@@ -144,6 +149,31 @@ class MyApp extends StatelessWidget {
           create: (context) =>
               GoogleCalendarSyncService(context.read<AuthService>()),
           update: (_, courses, theme, sync) => sync!..attach(courses, theme),
+        ),
+        // Phone notices before each class, unless Google Calendar reminds.
+        ProxyProvider3<
+          CourseProvider,
+          ThemeProvider,
+          GoogleCalendarSyncService,
+          ClassReminderService
+        >(
+          lazy: false,
+          create: (_) => ClassReminderService(),
+          update: (_, courses, theme, gcal, service) {
+            final s = service ?? ClassReminderService();
+            unawaited(
+              s.sync(
+                events: courses.events,
+                courses: courses.courses,
+                occursOn: courses.occursOn,
+                enabled: theme.enableReminders,
+                googleCalendarOn: gcal.enabled,
+                leadMinutes: theme.reminderLeadMinutes,
+                locale: theme.locale,
+              ),
+            );
+            return s;
+          },
         ),
         ProxyProvider3<
           AuthService,

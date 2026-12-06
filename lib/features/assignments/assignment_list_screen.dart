@@ -1,5 +1,6 @@
 import 'package:rocis_schedule/features/assignments/moodle/moodle_import_provider.dart';
 import 'package:rocis_schedule/features/assignments/quick_add_assignment_sheet.dart';
+import 'package:rocis_schedule/features/assignments/widgets/tasks_promo_banner.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -240,6 +241,11 @@ class _AssignmentListScreenState extends State<AssignmentListScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: _buildMoodleBanner(context, l10n),
               ),
+              if (allAssignments.isNotEmpty)
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16),
+                  child: TasksPromoBanner(),
+                ),
               Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,

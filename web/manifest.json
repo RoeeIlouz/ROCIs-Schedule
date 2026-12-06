@@ -22,7 +22,7 @@
             "name": "Schedule Timetable",
             "short_name": "Schedule",
             "description": "View weekly timetable and class schedule",
-            "url": "/schedule",
+            "url": "/#/schedule",
             "icons": [
                 {
                     "src": "icons/Icon-192.png",
@@ -34,7 +34,7 @@
             "name": "Add Event",
             "short_name": "Add Event",
             "description": "Quickly add a class, lab, or exam",
-            "url": "/schedule/add-event",
+            "url": "/#/schedule/add-event",
             "icons": [
                 {
                     "src": "icons/Icon-192.png",
@@ -46,7 +46,7 @@
             "name": "Assignments",
             "short_name": "Assignments",
             "description": "Check upcoming homework and deadlines",
-            "url": "/assignments",
+            "url": "/#/assignments",
             "icons": [
                 {
                     "src": "icons/Icon-192.png",

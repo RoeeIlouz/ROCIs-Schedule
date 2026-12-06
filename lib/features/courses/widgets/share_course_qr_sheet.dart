@@ -7,10 +7,7 @@ import 'package:rocis_schedule/shared/l10n/app_localizations.dart';
 import 'package:rocis_schedule/shared/models/schedule_models.dart';
 import 'package:rocis_schedule/shared/widgets/glass_container.dart';
 
-enum ShareQrMode {
-  offline,
-  cloud,
-}
+enum ShareQrMode { offline, cloud }
 
 class ShareCourseQrSheet extends StatefulWidget {
   final Course course;
@@ -63,8 +60,10 @@ class _ShareCourseQrSheetState extends State<ShareCourseQrSheet> {
   }
 
   void _generateOfflinePayload() {
-    _offlinePayload =
-        _shareService.generateOfflinePayload(widget.course, widget.events);
+    _offlinePayload = _shareService.generateOfflinePayload(
+      widget.course,
+      widget.events,
+    );
   }
 
   Future<void> _switchToCloudMode() async {
@@ -202,8 +201,9 @@ class _ShareCourseQrSheetState extends State<ShareCourseQrSheet> {
                           Text(
                             '${widget.course.name}${widget.course.code.isNotEmpty ? ' (${widget.course.code})' : ''}',
                             style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.onSurface
-                                  .withValues(alpha: 0.7),
+                              color: theme.colorScheme.onSurface.withValues(
+                                alpha: 0.7,
+                              ),
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -214,7 +214,9 @@ class _ShareCourseQrSheetState extends State<ShareCourseQrSheet> {
                     IconButton(
                       icon: const Icon(Icons.close_rounded),
                       onPressed: () => Navigator.pop(context),
-                      tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                      tooltip: MaterialLocalizations.of(
+                        context,
+                      ).closeButtonTooltip,
                     ),
                   ],
                 ),
@@ -282,35 +284,38 @@ class _ShareCourseQrSheetState extends State<ShareCourseQrSheet> {
                           ),
                         )
                       : _cloudError != null
-                          ? SizedBox(
-                              width: 200,
-                              height: 200,
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  const Icon(
-                                    Icons.error_outline_rounded,
-                                    color: Colors.red,
-                                    size: 40,
-                                  ),
-                                  const SizedBox(height: 8),
-                                  Text(
-                                    _cloudError!,
-                                    style: const TextStyle(
-                                      color: Colors.red,
-                                      fontSize: 12,
-                                    ),
-                                    textAlign: TextAlign.center,
-                                  ),
-                                  const SizedBox(height: 8),
-                                  TextButton(
-                                    onPressed: _switchToCloudMode,
-                                    child: Text(l10n.translate('gcal_error')),
-                                  ),
-                                ],
+                      ? SizedBox(
+                          width: 200,
+                          height: 200,
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Icon(
+                                Icons.error_outline_rounded,
+                                color: Colors.red,
+                                size: 40,
                               ),
-                            )
-                          : QrImageView(
+                              const SizedBox(height: 8),
+                              Text(
+                                _cloudError!,
+                                style: const TextStyle(
+                                  color: Colors.red,
+                                  fontSize: 12,
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
+                              const SizedBox(height: 8),
+                              TextButton(
+                                onPressed: _switchToCloudMode,
+                                child: Text(l10n.translate('gcal_error')),
+                              ),
+                            ],
+                          ),
+                        )
+                      : Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            QrImageView(
                               data: _currentPayload,
                               version: QrVersions.auto,
                               size: 200.0,
@@ -324,19 +329,39 @@ class _ShareCourseQrSheetState extends State<ShareCourseQrSheet> {
                                 color: Colors.black,
                               ),
                             ),
+                            // Screenshots of the code carry the app name.
+                            const SizedBox(height: 8),
+                            Text(
+                              l10n.translate('qr_watermark'),
+                              style: const TextStyle(
+                                color: Colors.black87,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const Text(
+                              'rocisapps.com/schedule',
+                              textDirection: TextDirection.ltr,
+                              style: TextStyle(
+                                color: Colors.black54,
+                                fontSize: 11,
+                              ),
+                            ),
+                          ],
+                        ),
                 ),
                 const SizedBox(height: 16),
 
                 // Event Count Badge
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     color: primary.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: primary.withValues(alpha: 0.25),
-                    ),
+                    border: Border.all(color: primary.withValues(alpha: 0.25)),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,

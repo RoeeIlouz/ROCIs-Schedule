@@ -8,6 +8,7 @@ const _labels = CountdownLabels(
   today: 'Today',
   madeWith: 'Made with ROCIs Schedule',
   share: 'Share countdown',
+  link: 'rocisapps.com/schedule',
 );
 
 Widget _card(int days) => MaterialApp(
@@ -44,6 +45,7 @@ void main() {
     expect(find.text('days until'), findsOneWidget);
     expect(find.text('Physics exam'), findsOneWidget);
     expect(find.text('Made with ROCIs Schedule'), findsOneWidget);
+    expect(find.text('rocisapps.com/schedule'), findsOneWidget);
 
     await tester.pumpWidget(_card(1));
     expect(find.text('day until'), findsOneWidget);

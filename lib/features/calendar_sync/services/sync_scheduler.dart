@@ -109,6 +109,9 @@ class SyncScheduler {
   ) async {
     try {
       final config = SyncConfig();
+      // Only the account that set up the link gets its classes; another
+      // account signed in on the same phone does not.
+      if (await config.userId() != provider.userId) return;
       final source = await config.buildSource();
       if (source == null) return;
       if (!isDue(await SyncStore().lastSync(source.id), DateTime.now())) return;

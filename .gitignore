@@ -56,3 +56,7 @@ __pycache__/
 
 # Local agent instructions
 CLAUDE.md
+
+# PWA: service worker and loader template (see web/flutter_bootstrap.js)
+!web/rocis_sw.js
+!web/flutter_bootstrap.js

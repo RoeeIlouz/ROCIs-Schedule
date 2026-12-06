@@ -1,3 +1,18 @@
+## First-Launch Calendar Screen, Class Reminders, Calendar Link Isolation - 2026-12-02 (Patch 8 on 0.0.10+20)
+
+#### Problems & User Requirements
+* New users met an empty timetable; the calendar link import was buried in Settings. Web users had no first-run path.
+* The Class reminders switch did nothing: `scheduleEventReminder` was never called.
+* The school calendar feed config was device-wide, so a second account on the phone saw the first account's private feed link.
+* Shared images and QR codes didn't carry the app's name or link; Schedule never pointed non-school to-dos to Tasks.
+
+#### Solutions Applied
+* **First run**: `FirstRun` (prefs flag; existing installs skip) routes `/schedule` to `/welcome` (`calendar_welcome_screen.dart`): link field with the 8-platform guide, file import on web, Moodle import, Afeka sign-in (Hebrew).
+* **Class reminders**: `ClassReminderService` schedules a 7-day window (max 60) at the lead time, exact with inexact fallback; skipped when Google Calendar sync is on.
+* **Isolation**: `SyncConfig` owner check in the settings screen and `SyncScheduler`; `transferOwner` on guest sign-in.
+* **Reach**: `TasksPromoBanner`, link on countdown images, QR watermark.
+* New strings in all 8 languages. Dart-only.
+
 ## Any School Calendar, Sharing And Tasks Integration - 2026-12-01 (Patch 7 on 0.0.10+20)
 
 #### Problems & User Requirements
