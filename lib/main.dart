@@ -181,6 +181,9 @@ class MyApp extends StatelessWidget {
           AssignmentProvider,
           SyncService?
         >(
+          // Eager: the live mirror must start on every launch, not only when
+          // the login screen or the Settings sync button first reads it.
+          lazy: false,
           update: (_, auth, courses, assignments, previous) {
             if (auth.user == null) {
               previous?.dispose();
