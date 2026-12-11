@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:rocis_schedule/features/assignments/assignment_provider.dart';
+import 'package:rocis_schedule/features/assignments/assignment_sort.dart';
 import 'package:rocis_schedule/features/courses/course_provider.dart';
 import 'package:rocis_schedule/shared/models/assignment_model.dart';
 import 'package:rocis_schedule/shared/models/schedule_models.dart';
@@ -27,7 +28,21 @@ class AssignmentListScreen extends StatefulWidget {
 class _AssignmentListScreenState extends State<AssignmentListScreen> {
   String _filter =
       'all'; // 'all', 'pending', 'completed', 'this_week', 'overdue'
-  String _sortBy = 'dueDate'; // 'dueDate', 'priority'
+  AssignmentSort _sort = AssignmentSort.initial;
+
+  @override
+  void initState() {
+    super.initState();
+    AssignmentSort.load().then((sort) {
+      if (mounted) setState(() => _sort = sort);
+    });
+  }
+
+  void _setSort(AssignmentSort sort) {
+    HapticFeedback.selectionClick();
+    setState(() => _sort = sort);
+    sort.save();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -80,18 +95,13 @@ class _AssignmentListScreenState extends State<AssignmentListScreen> {
       }).toList();
     }
 
-    // Apply Sort
-    if (_sortBy == 'dueDate') {
-      assignments.sort((a, b) => a.dueDate.compareTo(b.dueDate));
-    } else if (_sortBy == 'priority') {
-      final now = DateTime.now();
-      assignments.sort(
-        (a, b) => b
-            .effectivePriority(now)
-            .index
-            .compareTo(a.effectivePriority(now).index),
-      );
-    }
+    final courseNames = {for (final c in courseProvider.courses) c.id: c.name};
+    assignments = sortAssignments(
+      assignments,
+      _sort,
+      courseName: (id) => courseNames[id] ?? '',
+      now: now,
+    );
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -191,48 +201,6 @@ class _AssignmentListScreenState extends State<AssignmentListScreen> {
                 tooltip: l10n.translate('search'),
                 onPressed: () => CommandPaletteDialog.show(context),
               ),
-              PopupMenuButton<String>(
-                icon: const Icon(Icons.sort_rounded),
-                tooltip: l10n.translate('sort_by'),
-                onSelected: (val) {
-                  HapticFeedback.selectionClick();
-                  setState(() => _sortBy = val);
-                },
-                itemBuilder: (context) => [
-                  PopupMenuItem(
-                    value: 'dueDate',
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.event_outlined,
-                          size: 18,
-                          color: _sortBy == 'dueDate'
-                              ? theme.colorScheme.primary
-                              : null,
-                        ),
-                        const SizedBox(width: 8),
-                        Text(l10n.translate('sort_due_date')),
-                      ],
-                    ),
-                  ),
-                  PopupMenuItem(
-                    value: 'priority',
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.flag_outlined,
-                          size: 18,
-                          color: _sortBy == 'priority'
-                              ? theme.colorScheme.primary
-                              : null,
-                        ),
-                        const SizedBox(width: 8),
-                        Text(l10n.translate('sort_priority')),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
             ],
           ),
           body: Column(
@@ -267,6 +235,8 @@ class _AssignmentListScreenState extends State<AssignmentListScreen> {
                       label: l10n.translate('filter_completed'),
                       value: 'completed',
                     ),
+                    const SizedBox(width: 8),
+                    _buildSortButton(theme: theme, l10n: l10n, compact: true),
                   ],
                 ),
               ),
@@ -459,87 +429,7 @@ class _AssignmentListScreenState extends State<AssignmentListScreen> {
             ),
           ),
           const Spacer(),
-          PopupMenuButton<String>(
-            tooltip: l10n.translate('sort_by'),
-            onSelected: (val) {
-              HapticFeedback.selectionClick();
-              setState(() => _sortBy = val);
-            },
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                border: Border.all(
-                  color: theme.colorScheme.outlineVariant.withValues(
-                    alpha: 0.4,
-                  ),
-                ),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    _sortBy == 'dueDate'
-                        ? Icons.event_outlined
-                        : Icons.flag_outlined,
-                    size: 16,
-                    color: theme.colorScheme.primary,
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    _sortBy == 'dueDate'
-                        ? l10n.translate('sort_due_date')
-                        : l10n.translate('sort_priority'),
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
-                      color: theme.colorScheme.onSurface,
-                    ),
-                  ),
-                  const SizedBox(width: 4),
-                  Icon(
-                    Icons.arrow_drop_down,
-                    size: 18,
-                    color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
-                  ),
-                ],
-              ),
-            ),
-            itemBuilder: (context) => [
-              PopupMenuItem(
-                value: 'dueDate',
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.event_outlined,
-                      size: 18,
-                      color: _sortBy == 'dueDate'
-                          ? theme.colorScheme.primary
-                          : null,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(l10n.translate('sort_due_date')),
-                  ],
-                ),
-              ),
-              PopupMenuItem(
-                value: 'priority',
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.flag_outlined,
-                      size: 18,
-                      color: _sortBy == 'priority'
-                          ? theme.colorScheme.primary
-                          : null,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(l10n.translate('sort_priority')),
-                  ],
-                ),
-              ),
-            ],
-          ),
+          _buildSortButton(theme: theme, l10n: l10n),
           const SizedBox(width: 10),
           IconButton.outlined(
             icon: const Icon(Icons.sync_rounded, size: 18),
@@ -984,6 +874,148 @@ class _AssignmentListScreenState extends State<AssignmentListScreen> {
               style: TextStyle(color: theme.disabledColor, fontSize: 16),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  static const Map<AssignmentSortField, (IconData, String)> _sortOptions = {
+    AssignmentSortField.dueDate: (Icons.event_outlined, 'sort_due_date'),
+    AssignmentSortField.priority: (Icons.flag_outlined, 'sort_priority'),
+    AssignmentSortField.course: (Icons.school_outlined, 'sort_course'),
+    AssignmentSortField.title: (Icons.notes_rounded, 'sort_title'),
+  };
+
+  /// Sort icon, flipped when the order is reversed.
+  Widget _sortIcon({required bool reversed, double? size, Color? color}) =>
+      Transform.flip(
+        flipY: reversed,
+        child: Icon(Icons.sort_rounded, size: size, color: color),
+      );
+
+  /// The labeled sort control (field, reverse order), shared by the phone and
+  /// desktop layouts. [compact] caps the label width for the phone filter row.
+  Widget _buildSortButton({
+    required ThemeData theme,
+    required AppLocalizations l10n,
+    bool compact = false,
+  }) {
+    const reverseValue = 'reverse';
+    final (_, labelKey) = _sortOptions[_sort.field]!;
+    final label = l10n.translate(labelKey);
+    final primary = theme.colorScheme.primary;
+
+    Widget selectedMark(bool selected) => SizedBox(
+      width: 20,
+      child: selected
+          ? Icon(Icons.check_rounded, size: 18, color: primary)
+          : null,
+    );
+
+    return PopupMenuButton<String>(
+      tooltip: l10n.translate('sort_by'),
+      onSelected: (value) {
+        if (value == reverseValue) {
+          _setSort(_sort.copyWith(reversed: !_sort.reversed));
+        } else {
+          final field = AssignmentSortField.values.byName(value);
+          if (field != _sort.field) _setSort(_sort.copyWith(field: field));
+        }
+      },
+      itemBuilder: (context) => [
+        PopupMenuItem<String>(
+          enabled: false,
+          height: 32,
+          child: Text(
+            l10n.translate('sort_by'),
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+        for (final MapEntry(key: field, value: (icon, key))
+            in _sortOptions.entries)
+          PopupMenuItem<String>(
+            value: field.name,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  icon,
+                  size: 18,
+                  color: field == _sort.field ? primary : null,
+                ),
+                const SizedBox(width: 10),
+                Text(l10n.translate(key)),
+                const SizedBox(width: 16),
+                selectedMark(field == _sort.field),
+              ],
+            ),
+          ),
+        const PopupMenuDivider(),
+        PopupMenuItem<String>(
+          value: reverseValue,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _sortIcon(
+                reversed: true,
+                size: 18,
+                color: _sort.reversed ? primary : null,
+              ),
+              const SizedBox(width: 10),
+              Text(l10n.translate('sort_reverse')),
+              const SizedBox(width: 16),
+              selectedMark(_sort.reversed),
+            ],
+          ),
+        ),
+      ],
+      child: Semantics(
+        button: true,
+        label:
+            '${l10n.translate('sort_by')}: $label'
+            '${_sort.reversed ? ', ${l10n.translate('sort_reverse')}' : ''}',
+        excludeSemantics: true,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 44),
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          decoration: BoxDecoration(
+            color: theme.colorScheme.surfaceContainerLow,
+            border: Border.all(
+              color: theme.colorScheme.outlineVariant.withValues(alpha: 0.4),
+            ),
+            borderRadius: BorderRadius.circular(compact ? 12 : 10),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _sortIcon(reversed: _sort.reversed, size: 18, color: primary),
+              const SizedBox(width: 6),
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: compact ? 96 : double.infinity,
+                ),
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: theme.colorScheme.onSurface,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 2),
+              Icon(
+                Icons.arrow_drop_down,
+                size: 18,
+                color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
+              ),
+            ],
+          ),
         ),
       ),
     );

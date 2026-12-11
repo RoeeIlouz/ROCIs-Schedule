@@ -1,3 +1,14 @@
+## Live Sync On Every Launch, Assignment Sorting - 2026-12-11 (Patch 9 on 0.0.10+20)
+
+#### Problems & User Requirements
+* Assignments added on the phone never reached the web, and assignments marked done in ROCIs Tasks never checked off in Schedule.
+* Users wanted more ways to sort assignments, a reverse order, a remembered choice and a sort control that's easy to find.
+
+#### Solutions Applied
+* **Sync**: `SyncService` was a lazy `ProxyProvider3` read only by the login, register and Settings sync screens, so a launch with a saved session never started the live Firestore mirror. Now `lazy: false` in `main.dart`.
+* **Sorting**: `assignment_sort.dart` (`AssignmentSortField` due date, priority, course, title; `reversed`; saved in prefs; ties by due date, unknown courses last). One labeled sort button for phone and desktop, icons from the release font.
+* New strings in all 8 languages. Dart-only.
+
 ## First-Launch Calendar Screen, Class Reminders, Calendar Link Isolation - 2026-12-02 (Patch 8 on 0.0.10+20)
 
 #### Problems & User Requirements
