@@ -5,9 +5,10 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
+import 'package:rocis_schedule/features/courses/services/course_notes_names.dart';
 import 'package:rocis_schedule/shared/models/schedule_models.dart';
 
-enum NotesPaperStyle { ruled, grid }
+export 'package:rocis_schedule/features/courses/services/course_notes_names.dart';
 
 /// Builds a per-course notebook PDF (cover + blank ruled/grid pages) that
 /// Goodnotes, Notability and other PDF-capable notes apps can import.
@@ -16,7 +17,7 @@ enum NotesPaperStyle { ruled, grid }
 /// so right-to-left text, Arabic joining and Devanagari shaping render
 /// correctly without bundling fonts. The `pdf` package has no complex-script
 /// shaping of its own.
-class CourseNotesPdfService {
+class CourseNotesPdfService implements CourseNotesPdfBuilder {
   static const double _pageW = 595.0;
   static const double _pageH = 842.0;
   static const double _coverScale = 2.5;
@@ -36,8 +37,7 @@ class CourseNotesPdfService {
             (d) => DateFormat.E(localeCode).format(DateTime(2024, 1, 7 + d)),
           )
           .join(' · ');
-      final range =
-          '${time.format(e.startTime)}-${time.format(e.endTime)}';
+      final range = '${time.format(e.startTime)}-${time.format(e.endTime)}';
       final where = e.location.trim().isEmpty ? '' : ' · ${e.location.trim()}';
       final line = '$days  $range$where';
       if (!lines.contains(line)) lines.add(line);
@@ -45,19 +45,15 @@ class CourseNotesPdfService {
     return lines;
   }
 
-  static final _unsafeNameChars = RegExp(r'[\\/:*?"<>|\x00-\x1F]');
-
-  static String _safeName(String name) {
-    final cleaned = name.replaceAll(_unsafeNameChars, '_').trim();
-    return cleaned.isEmpty ? 'notes' : cleaned;
-  }
-
   /// A file name safe on every share target, e.g. "Calculus 2.pdf".
-  static String fileNameFor(Course course) => '${_safeName(course.name)}.pdf';
+  static String fileNameFor(Course course) =>
+      CourseNotesNames.fileNameFor(course);
 
   /// The per-course folder name used in the notes folder, e.g. "Calculus 2".
-  static String folderNameFor(Course course) => _safeName(course.name);
+  static String folderNameFor(Course course) =>
+      CourseNotesNames.folderNameFor(course);
 
+  @override
   Future<Uint8List> buildPdf({
     required Course course,
     required List<ScheduleEvent> events,
@@ -235,9 +231,9 @@ class CourseNotesPdfService {
     section(scheduleLabel, meetings);
 
     final image = await recorder.endRecording().toImage(
-          (_pageW * _coverScale).round(),
-          (_pageH * _coverScale).round(),
-        );
+      (_pageW * _coverScale).round(),
+      (_pageH * _coverScale).round(),
+    );
     final data = await image.toByteData(format: ui.ImageByteFormat.png);
     image.dispose();
     return data!.buffer.asUint8List();

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:rocis_schedule/features/courses/services/course_notes_folder_service.dart';
-import 'package:rocis_schedule/features/courses/services/course_notes_pdf_service.dart';
+import 'package:rocis_schedule/features/courses/services/course_notes_names.dart';
+import 'package:rocis_schedule/features/courses/services/course_notes_pdf_service.dart'
+    deferred as pdf;
 import 'package:rocis_schedule/shared/l10n/app_localizations.dart';
 import 'package:rocis_schedule/shared/models/schedule_models.dart';
 import 'package:rocis_schedule/shared/widgets/glass_container.dart';
@@ -12,7 +14,7 @@ import 'package:share_plus/share_plus.dart';
 class CourseNotesSheet extends StatefulWidget {
   final Course course;
   final List<ScheduleEvent> events;
-  final CourseNotesPdfService? pdfService;
+  final CourseNotesPdfBuilder? pdfService;
   final CourseNotesFolderService? folderService;
 
   const CourseNotesSheet({
@@ -43,7 +45,7 @@ class CourseNotesSheet extends StatefulWidget {
 }
 
 class _CourseNotesSheetState extends State<CourseNotesSheet> {
-  late final CourseNotesPdfService _pdfService;
+  CourseNotesPdfBuilder? _pdfService;
   late final CourseNotesFolderService _folderService;
   int _pages = 25;
   NotesPaperStyle _paper = NotesPaperStyle.ruled;
@@ -52,18 +54,25 @@ class _CourseNotesSheetState extends State<CourseNotesSheet> {
   @override
   void initState() {
     super.initState();
-    _pdfService = widget.pdfService ?? CourseNotesPdfService();
+    _pdfService = widget.pdfService;
     _folderService = widget.folderService ?? CourseNotesFolderService();
   }
 
-  Future<Uint8List> _buildBytes(AppLocalizations l10n) {
-    return _pdfService.buildPdf(
+  Future<Uint8List> _buildBytes(AppLocalizations l10n) async {
+    final localeCode = Localizations.localeOf(context).languageCode;
+    final textDirection = Directionality.of(context);
+    var builder = _pdfService;
+    if (builder == null) {
+      await pdf.loadLibrary();
+      builder = _pdfService ??= pdf.CourseNotesPdfService();
+    }
+    return builder.buildPdf(
       course: widget.course,
       events: widget.events,
       instructorLabel: l10n.translate('instructor'),
       scheduleLabel: l10n.translate('schedule'),
-      localeCode: Localizations.localeOf(context).languageCode,
-      textDirection: Directionality.of(context),
+      localeCode: localeCode,
+      textDirection: textDirection,
       pageCount: _pages,
       paper: _paper,
     );
@@ -104,7 +113,9 @@ class _CourseNotesSheetState extends State<CourseNotesSheet> {
     final l10n = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.of(context);
     final box = buttonContext.findRenderObject() as RenderBox?;
-    final origin = box == null ? null : box.localToGlobal(Offset.zero) & box.size;
+    final origin = box == null
+        ? null
+        : box.localToGlobal(Offset.zero) & box.size;
 
     HapticFeedback.lightImpact();
     setState(() => _busy = true);
@@ -113,7 +124,7 @@ class _CourseNotesSheetState extends State<CourseNotesSheet> {
       await SharePlus.instance.share(
         ShareParams(
           files: [XFile.fromData(bytes, mimeType: 'application/pdf')],
-          fileNameOverrides: [CourseNotesPdfService.fileNameFor(widget.course)],
+          fileNameOverrides: [CourseNotesNames.fileNameFor(widget.course)],
           title: widget.course.name,
           sharePositionOrigin: origin,
         ),
@@ -138,7 +149,9 @@ class _CourseNotesSheetState extends State<CourseNotesSheet> {
     final primary = widget.course.color;
 
     return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.of(context).viewInsets.bottom,
+      ),
       child: GlassContainer(
         borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
         tintColor: primary,
@@ -156,7 +169,9 @@ class _CourseNotesSheetState extends State<CourseNotesSheet> {
                     width: 44,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: theme.colorScheme.onSurface.withValues(alpha: 0.25),
+                      color: theme.colorScheme.onSurface.withValues(
+                        alpha: 0.25,
+                      ),
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -186,8 +201,9 @@ class _CourseNotesSheetState extends State<CourseNotesSheet> {
                           Text(
                             widget.course.name,
                             style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.onSurface
-                                  .withValues(alpha: 0.7),
+                              color: theme.colorScheme.onSurface.withValues(
+                                alpha: 0.7,
+                              ),
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -198,8 +214,9 @@ class _CourseNotesSheetState extends State<CourseNotesSheet> {
                     IconButton(
                       icon: const Icon(Icons.close_rounded),
                       onPressed: () => Navigator.pop(context),
-                      tooltip:
-                          MaterialLocalizations.of(context).closeButtonTooltip,
+                      tooltip: MaterialLocalizations.of(
+                        context,
+                      ).closeButtonTooltip,
                     ),
                   ],
                 ),
@@ -258,8 +275,9 @@ class _CourseNotesSheetState extends State<CourseNotesSheet> {
                   width: double.infinity,
                   child: Builder(
                     builder: (buttonContext) => FilledButton.icon(
-                      onPressed:
-                          _busy ? null : () => _createAndShare(buttonContext),
+                      onPressed: _busy
+                          ? null
+                          : () => _createAndShare(buttonContext),
                       icon: _busy
                           ? const SizedBox(
                               width: 18,

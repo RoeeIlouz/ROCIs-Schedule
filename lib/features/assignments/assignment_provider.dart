@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:rocis_schedule/features/assignments/attachment_compressor.dart';
+import 'package:rocis_schedule/features/assignments/attachment_compressor.dart'
+    deferred as compressor;
+import 'package:rocis_schedule/features/assignments/attachment_types.dart';
 import 'package:rocis_schedule/shared/models/assignment_model.dart';
 import 'package:rocis_schedule/shared/services/local_db_service.dart';
 import 'package:rocis_schedule/shared/services/firestore_service.dart';
@@ -97,7 +99,8 @@ class AssignmentProvider extends ChangeNotifier {
       if (stored == null) return null;
       await _db.saveAttachmentBlob(meta.id, assignment.id, stored);
     }
-    return restoreAttachmentBytes(meta, stored);
+    await compressor.loadLibrary();
+    return compressor.restoreAttachmentBytes(meta, stored);
   }
 
   /// Add assignment from sync without triggering another sync

@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:rocis_schedule/features/courses/services/course_notes_pdf_service.dart';
+import 'package:rocis_schedule/features/courses/services/course_notes_names.dart';
 import 'package:rocis_schedule/shared/models/schedule_models.dart';
 import 'package:saf/saf.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -95,7 +95,7 @@ class CourseNotesFolderService {
   final NotesFolderStorage _storage;
 
   CourseNotesFolderService({NotesFolderStorage? storage})
-      : _storage = storage ?? SafNotesFolderStorage();
+    : _storage = storage ?? SafNotesFolderStorage();
 
   static bool get isSupported =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
@@ -133,7 +133,7 @@ class CourseNotesFolderService {
     if (root == null) throw const NotesFolderAccessLost();
     return _storage.ensureSubfolder(
       root.uri,
-      CourseNotesPdfService.folderNameFor(course),
+      CourseNotesNames.folderNameFor(course),
     );
   }
 
@@ -141,7 +141,7 @@ class CourseNotesFolderService {
   Future<int> ensureAllCourseFolders(List<Course> courses) async {
     final root = await current();
     if (root == null) throw const NotesFolderAccessLost();
-    final names = courses.map(CourseNotesPdfService.folderNameFor).toSet();
+    final names = courses.map(CourseNotesNames.folderNameFor).toSet();
     for (final name in names) {
       await _storage.ensureSubfolder(root.uri, name);
     }
@@ -154,7 +154,7 @@ class CourseNotesFolderService {
     final dirUri = await ensureCourseFolder(course);
     await _storage.writeFile(
       dirUri,
-      CourseNotesPdfService.fileNameFor(course),
+      CourseNotesNames.fileNameFor(course),
       'application/pdf',
       bytes,
     );

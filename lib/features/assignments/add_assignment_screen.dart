@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:rocis_schedule/features/assignments/assignment_provider.dart';
-import 'package:rocis_schedule/features/assignments/attachment_compressor.dart';
+import 'package:rocis_schedule/features/assignments/attachment_compressor.dart'
+    deferred as compressor;
+import 'package:rocis_schedule/features/assignments/attachment_types.dart';
 import 'package:rocis_schedule/features/assignments/attachment_viewer.dart';
 import 'package:rocis_schedule/features/courses/course_provider.dart';
 import 'package:rocis_schedule/shared/models/assignment_model.dart';
@@ -365,7 +367,11 @@ class _AddAssignmentScreenState extends State<AddAssignmentScreen> {
     }
     setState(() => _preparing++);
     try {
-      final prepared = await prepareAttachment(name: name, bytes: bytes);
+      await compressor.loadLibrary();
+      final prepared = await compressor.prepareAttachment(
+        name: name,
+        bytes: bytes,
+      );
       if (!mounted) return;
       setState(() => _added.add(prepared));
     } on AttachmentTooLargeException catch (e) {
@@ -391,7 +397,10 @@ class _AddAssignmentScreenState extends State<AddAssignmentScreen> {
     final saved = widget.assignmentToEdit;
     final Future<Uint8List?> bytes;
     if (added != null) {
-      bytes = Future.value(restoreAttachmentBytes(meta, added.data));
+      bytes = () async {
+        await compressor.loadLibrary();
+        return compressor.restoreAttachmentBytes(meta, added.data);
+      }();
     } else if (saved != null) {
       bytes = context.read<AssignmentProvider>().loadAttachmentBytes(
         saved,

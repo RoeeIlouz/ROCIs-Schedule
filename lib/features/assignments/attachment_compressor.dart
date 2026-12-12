@@ -1,39 +1,11 @@
 import 'package:archive/archive.dart';
 import 'package:flutter/foundation.dart';
 import 'package:image/image.dart' as img;
+import 'package:rocis_schedule/features/assignments/attachment_types.dart';
 import 'package:rocis_schedule/shared/models/assignment_model.dart';
 import 'package:uuid/uuid.dart';
 
-/// Largest stored attachment. A Firestore document is capped at 1 MiB, so this
-/// leaves room for the metadata fields and the field overhead.
-const int kMaxAttachmentBytes = 700 * 1024;
-
-/// Thrown when a file can't be made small enough to store.
-class AttachmentTooLargeException implements Exception {
-  final String fileName;
-  final int originalBytes;
-  final int bestBytes;
-
-  const AttachmentTooLargeException(
-    this.fileName,
-    this.originalBytes,
-    this.bestBytes,
-  );
-
-  @override
-  String toString() =>
-      '$fileName is too large even after compression '
-      '(${(bestBytes / 1024).round()} KB, limit '
-      '${kMaxAttachmentBytes ~/ 1024} KB)';
-}
-
-/// An attachment ready to store: its metadata plus the (compressed) bytes.
-class PreparedAttachment {
-  final AssignmentAttachment meta;
-  final Uint8List data;
-
-  const PreparedAttachment(this.meta, this.data);
-}
+export 'package:rocis_schedule/features/assignments/attachment_types.dart';
 
 const _imageExtensions = {'jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp'};
 
