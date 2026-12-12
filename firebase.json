@@ -42,6 +42,15 @@
             "value": "camera=(), microphone=(), geolocation=(), payment=()"
           }
         ]
+      },
+      {
+        "source": "**/*.@(js|mjs|wasm|html|json)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=0, must-revalidate, s-maxage=31536000"
+          }
+        ]
       }
     ]
   }

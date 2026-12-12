@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:rocis_schedule/shared/widgets/max_width_body.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rocis_schedule/features/calendar_sync/screens/calendar_sync_settings_screen.dart';
 import 'package:rocis_schedule/features/calendar_sync/services/calendar_source.dart';
@@ -80,92 +81,96 @@ class _CalendarWelcomeScreenState extends State<CalendarWelcomeScreen> {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     return Scaffold(
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
-          children: [
-            Center(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(20),
-                child: Image.asset(
-                  'assets/images/logo.png',
-                  width: 72,
-                  height: 72,
-                  fit: BoxFit.cover,
+      body: MaxWidthBody(
+        maxWidth: 560,
+        child: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
+            children: [
+              Center(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(20),
+                  child: Image.asset(
+                    'assets/images/logo.png',
+                    width: 72,
+                    height: 72,
+                    fit: BoxFit.cover,
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 32),
-            Text(
-              l10n.translate('welcome_cal_title'),
-              style: theme.textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.bold,
+              const SizedBox(height: 32),
+              Text(
+                l10n.translate('welcome_cal_title'),
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+                textAlign: TextAlign.center,
               ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 12),
-            Text(
-              l10n.translate(
-                kIsWeb ? 'welcome_cal_web_body' : 'welcome_cal_body',
+              const SizedBox(height: 12),
+              Text(
+                l10n.translate(
+                  kIsWeb ? 'welcome_cal_web_body' : 'welcome_cal_body',
+                ),
+                style: theme.textTheme.bodyLarge?.copyWith(
+                  color: theme.colorScheme.outline,
+                ),
+                textAlign: TextAlign.center,
               ),
-              style: theme.textTheme.bodyLarge?.copyWith(
-                color: theme.colorScheme.outline,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 32),
-            if (!kIsWeb)
-              TextField(
-                controller: _url,
-                keyboardType: TextInputType.url,
-                autocorrect: false,
-                textInputAction: TextInputAction.done,
-                onSubmitted: (_) => _import(),
-                decoration: InputDecoration(
-                  labelText: l10n.translate('welcome_cal_hint'),
-                  errorText: _error,
-                  border: const OutlineInputBorder(),
+              const SizedBox(height: 32),
+              if (!kIsWeb)
+                TextField(
+                  controller: _url,
+                  keyboardType: TextInputType.url,
+                  autocorrect: false,
+                  textInputAction: TextInputAction.done,
+                  onSubmitted: (_) => _import(),
+                  decoration: InputDecoration(
+                    labelText: l10n.translate('welcome_cal_hint'),
+                    errorText: _error,
+                    border: const OutlineInputBorder(),
+                  ),
+                ),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton(
+                  onPressed: () => CalendarLinkGuideSheet.show(context),
+                  child: Text(l10n.translate('cal_guide_title')),
                 ),
               ),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton(
-                onPressed: () => CalendarLinkGuideSheet.show(context),
-                child: Text(l10n.translate('cal_guide_title')),
+              const SizedBox(height: 16),
+              AppButton(
+                text: l10n.translate(
+                  kIsWeb ? 'calendar_sync_import_file' : 'welcome_cal_import',
+                ),
+                onPressed: kIsWeb ? _openSync : _import,
               ),
-            ),
-            const SizedBox(height: 16),
-            AppButton(
-              text: l10n.translate(
-                kIsWeb ? 'calendar_sync_import_file' : 'welcome_cal_import',
+              const SizedBox(height: 24),
+              Text(
+                l10n.translate('welcome_cal_more'),
+                style: theme.textTheme.labelLarge?.copyWith(
+                  color: theme.colorScheme.outline,
+                ),
+                textAlign: TextAlign.center,
               ),
-              onPressed: kIsWeb ? _openSync : _import,
-            ),
-            const SizedBox(height: 24),
-            Text(
-              l10n.translate('welcome_cal_more'),
-              style: theme.textTheme.labelLarge?.copyWith(
-                color: theme.colorScheme.outline,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            TextButton(
-              onPressed: _moodle,
-              child: Text(l10n.translate('welcome_cal_moodle')),
-            ),
-            // Afeka sign-in reads the college's own timetable system; offered
-            // where it's relevant (Hebrew), and always reachable in Settings.
-            if (!kIsWeb && Localizations.localeOf(context).languageCode == 'he')
               TextButton(
-                onPressed: () => _openSync(kind: SyncKind.afeka),
-                child: Text(l10n.translate('welcome_cal_afeka')),
+                onPressed: _moodle,
+                child: Text(l10n.translate('welcome_cal_moodle')),
               ),
-            const SizedBox(height: 8),
-            TextButton(
-              onPressed: _skip,
-              child: Text(l10n.translate('welcome_cal_skip')),
-            ),
-          ],
+              // Afeka sign-in reads the college's own timetable system; offered
+              // where it's relevant (Hebrew), and always reachable in Settings.
+              if (!kIsWeb &&
+                  Localizations.localeOf(context).languageCode == 'he')
+                TextButton(
+                  onPressed: () => _openSync(kind: SyncKind.afeka),
+                  child: Text(l10n.translate('welcome_cal_afeka')),
+                ),
+              const SizedBox(height: 8),
+              TextButton(
+                onPressed: _skip,
+                child: Text(l10n.translate('welcome_cal_skip')),
+              ),
+            ],
+          ),
         ),
       ),
     );

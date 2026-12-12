@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:rocis_schedule/shared/widgets/auth_card.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rocis_schedule/features/auth/auth_service.dart';
@@ -100,9 +101,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
           child: Form(
             key: _formKey,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+            child: AuthCard(
               children: [
                 Center(
                   child: ClipRRect(

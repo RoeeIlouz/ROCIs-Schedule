@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:rocis_schedule/shared/widgets/auth_card.dart';
 import 'package:provider/provider.dart';
 import 'package:rocis_schedule/features/auth/auth_service.dart';
 import 'package:rocis_schedule/shared/services/firestore_service.dart';
@@ -152,9 +153,7 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
             child: Form(
               key: _formKey,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+              child: AuthCard(
                 children: [
                   Center(
                     child: ClipRRect(
