@@ -32,6 +32,7 @@ class ThemeProvider extends ChangeNotifier {
   static const String _keyReminderLeadMinutes = 'reminder_lead_minutes';
   static const String _keyEnableTasksIntegration = 'beta_tasks_integration';
   static const String _keyBetaFeaturesUnlocked = 'beta_features_unlocked';
+  static const String _keyTasksLinkEnabled = 'rocis_tasks_link_enabled';
   static const String _keySelectedPresetId = 'selected_preset_id';
 
   static const Color brandSeed = Color(0xFF0E6FA8);
@@ -115,6 +116,7 @@ class ThemeProvider extends ChangeNotifier {
   int _reminderLeadMinutes = 15;
   bool _enableTasksIntegration = false;
   bool _betaFeaturesUnlocked = false;
+  bool _tasksLinkEnabled = true;
   String? _selectedPresetId;
 
   ThemeMode get themeMode => _themeMode;
@@ -130,6 +132,14 @@ class ThemeProvider extends ChangeNotifier {
   int get reminderLeadMinutes => _reminderLeadMinutes;
   bool get enableTasksIntegration => _enableTasksIntegration;
   bool get betaFeaturesUnlocked => _betaFeaturesUnlocked;
+
+  /// Master switch for everything tied to ROCIs Tasks: its to-dos in the
+  /// schedule, the Tasks promo and the send-to-Tasks actions. On by default.
+  bool get tasksLinkEnabled => _tasksLinkEnabled;
+
+  /// The send-to-Tasks actions need both the master switch and the beta one.
+  bool get tasksSendActionsEnabled =>
+      _tasksLinkEnabled && _enableTasksIntegration;
   String? get selectedPresetId => _selectedPresetId;
 
   ThemeProvider() {
@@ -160,6 +170,7 @@ class ThemeProvider extends ChangeNotifier {
     _enableTasksIntegration =
         prefs.getBool(_keyEnableTasksIntegration) ?? false;
     _betaFeaturesUnlocked = prefs.getBool(_keyBetaFeaturesUnlocked) ?? false;
+    _tasksLinkEnabled = prefs.getBool(_keyTasksLinkEnabled) ?? true;
     _selectedPresetId = prefs.getString(_keySelectedPresetId);
 
     if (_selectedPresetId == null && !_useDynamicColor) {
@@ -330,5 +341,14 @@ class ThemeProvider extends ChangeNotifier {
 
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_keyBetaFeaturesUnlocked, value);
+  }
+
+  Future<void> setTasksLinkEnabled(bool value) async {
+    if (_tasksLinkEnabled == value) return;
+    _tasksLinkEnabled = value;
+    notifyListeners();
+
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_keyTasksLinkEnabled, value);
   }
 }

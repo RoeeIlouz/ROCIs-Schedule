@@ -260,7 +260,7 @@ class CourseShareService {
     final baseCourse = Course.fromMap(rawCourse);
     final sanitizedCourse = baseCourse.copyWith(
       id: newCourseId,
-      grade: null, // Clear grade on shared course
+      clearGrade: true, // Clear grade on shared course
     );
 
     final sanitizedEvents = rawEvents.map((eMap) {

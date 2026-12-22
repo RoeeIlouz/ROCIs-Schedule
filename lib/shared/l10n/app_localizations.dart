@@ -533,6 +533,9 @@ class AppLocalizations {
       'rocis_tasks_integration': 'ROCIs Tasks Synergy (Beta)',
       'rocis_tasks_integration_desc':
           'Enable cross-app bridge to export assignments and timetable events to ROCIs Tasks',
+      'tasks_link_setting': 'ROCIs Tasks integration',
+      'tasks_link_setting_desc':
+          'Show your ROCIs Tasks to-dos in the schedule and allow sending items to Tasks',
       'cross_app_sync_active': 'Cloud Sync connected with ROCIs Tasks',
       'open_in_tasks': 'Open in ROCIs Tasks',
       'synced_tasks': 'Tasks from ROCIs Tasks',
@@ -1101,6 +1104,9 @@ class AppLocalizations {
       'rocis_tasks_integration': 'אינטגרציה עם ROCIs Tasks (בטא)',
       'rocis_tasks_integration_desc':
           'אפשר סנכרון וייצוא משימות ומערכת שעות אל ROCIs Tasks',
+      'tasks_link_setting': 'אינטגרציה עם ROCIs Tasks',
+      'tasks_link_setting_desc':
+          'הצגת המשימות מ-ROCIs Tasks בלוח הזמנים ושליחת פריטים ל-Tasks',
       'cross_app_sync_active': 'סנכרון ענן פעיל עם ROCIs Tasks',
       'open_in_tasks': 'פתח ב-ROCIs Tasks',
       'synced_tasks': 'משימות מ-ROCIs Tasks',
@@ -1637,6 +1643,9 @@ class AppLocalizations {
       'contact_support': 'Contactar a soporte',
       'copied_to_clipboard': 'Copiado al portapapeles',
       'course_updated': 'Curso actualizado con éxito',
+      'tasks_link_setting': 'Integración con ROCIs Tasks',
+      'tasks_link_setting_desc':
+          'Muestra tus tareas de ROCIs Tasks en el horario y permite enviar elementos a Tasks',
       'cross_app_sync_active':
           'Sincronización en la nube conectada con ROCIs Tasks',
       'custom': 'Personalizado',
@@ -2224,6 +2233,9 @@ class AppLocalizations {
       'contact_support': 'Support kontaktieren',
       'copied_to_clipboard': 'In die Zwischenablage kopiert',
       'course_updated': 'Kurs erfolgreich aktualisiert',
+      'tasks_link_setting': 'ROCIs Tasks-Integration',
+      'tasks_link_setting_desc':
+          'Zeigt deine ROCIs Tasks-Aufgaben im Stundenplan und erlaubt das Senden an Tasks',
       'cross_app_sync_active': 'Cloud-Sync mit ROCIs Tasks verbunden',
       'custom': 'Benutzerdefiniert',
       'data_and_storage': 'Daten & Stundenplan',
@@ -2814,6 +2826,9 @@ class AppLocalizations {
       'contact_support': 'Contacter l\'assistance',
       'copied_to_clipboard': 'Copié dans le presse-papiers',
       'course_updated': 'Cours mis à jour avec succès',
+      'tasks_link_setting': 'Intégration ROCIs Tasks',
+      'tasks_link_setting_desc':
+          'Affiche vos tâches ROCIs Tasks dans l\'emploi du temps et permet d\'envoyer des éléments vers Tasks',
       'cross_app_sync_active': 'Synchronisation Cloud active avec ROCIs Tasks',
       'custom': 'Personnalisé',
       'data_and_storage': 'Données & Emploi du temps',
@@ -3388,6 +3403,9 @@ class AppLocalizations {
       'contact_support': 'الاتصال بالدعم',
       'copied_to_clipboard': 'تم النسخ إلى الحافظة',
       'course_updated': 'تم تحديث المقرر بنجاح',
+      'tasks_link_setting': 'تكامل ROCIs Tasks',
+      'tasks_link_setting_desc':
+          'عرض مهامك من ROCIs Tasks في الجدول والسماح بإرسال العناصر إلى Tasks',
       'cross_app_sync_active': 'المزامنة السحابية متصلة مع ROCIs Tasks',
       'custom': 'مخصص',
       'data_and_storage': 'البيانات والجدول',
@@ -3965,6 +3983,9 @@ class AppLocalizations {
       'contact_support': 'समर्थन से संपर्क करें',
       'copied_to_clipboard': 'क्लिपबोर्ड पर कॉपी किया गया',
       'course_updated': 'पाठ्यक्रम सफलतापूर्वक अपडेट किया गया',
+      'tasks_link_setting': 'ROCIs Tasks इंटीग्रेशन',
+      'tasks_link_setting_desc':
+          'शेड्यूल में आपके ROCIs Tasks के काम दिखाएं और आइटम Tasks में भेजने दें',
       'cross_app_sync_active': 'ROCIs Tasks के साथ क्लाउड सिंक कनेक्ट है',
       'custom': 'कस्टम',
       'data_and_storage': 'डेटा और समय सारिणी',
@@ -4552,6 +4573,9 @@ class AppLocalizations {
       'contact_support': 'Kontakta support',
       'copied_to_clipboard': 'Kopierat till urklipp',
       'course_updated': 'Kursen har uppdaterats',
+      'tasks_link_setting': 'ROCIs Tasks-integration',
+      'tasks_link_setting_desc':
+          'Visa dina uppgifter från ROCIs Tasks i schemat och tillåt att skicka objekt till Tasks',
       'cross_app_sync_active': 'Molnsynk ansluten till ROCIs Tasks',
       'custom': 'Anpassad',
       'data_and_storage': 'Data och schema',

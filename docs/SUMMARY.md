@@ -1,3 +1,20 @@
+## New Course Icons And Colors, ROCIs Tasks Switch, Clearable Grades - 2026-12-22 (0.0.10+21, Internal Testing)
+
+#### Problems & User Requirements
+* Courses had few colors, and the icons were all school subjects. Request: more of both, matching ROCIs Tasks.
+* There was no way to turn off the ROCIs Tasks features for people who don't use that app.
+* Emptying a course's grade and pressing Set Grade kept the old grade, so the GPA stayed wrong. Text that isn't a number was ignored without a message.
+
+#### Solutions Applied
+* **Icons and colors:** `CourseIcons` gained 24 icons (now 48), matching the ones added to ROCIs Tasks. The course form offers 24 colors instead of 8, and "More colors" offers 36.
+* **ROCIs Tasks integration switch** (Settings, ROCIs Suite Ecosystem; on by default): when off, Tasks to-dos are not fetched or shown and the Tasks banner and send buttons are hidden. Saved as `rocis_tasks_link_enabled`; the hidden beta switch still controls the send buttons. Strings in all 8 languages.
+* **Grades:** `Course.copyWith(clearGrade: true)` really clears the grade; `grade: null` had meant "keep". Shared courses no longer carry the sender's grade for the same reason. The field accepts a decimal comma and shows an error for invalid input.
+* New icons are not in the previous release's icon font, so this is a full release, not a Shorebird patch.
+
+#### Errors Encountered
+* The first version of the color change replaced 12 of the 20 "More colors" presets while reporting that all were kept. A comparison with the original file caught it, and they were restored next to the new ones.
+* Checked on an emulator with a release build: every icon draws, the new color is saved on a course, and the Tasks switch and grade field respond. All 412 tests pass. The event form still has its earlier color swatches.
+
 ## Live Sync On Every Launch, Assignment Sorting - 2026-12-11 (Patch 9 on 0.0.10+20)
 
 #### Problems & User Requirements

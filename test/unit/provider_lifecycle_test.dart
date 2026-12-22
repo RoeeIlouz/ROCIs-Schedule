@@ -120,6 +120,49 @@ void main() {
     );
 
     test(
+      'updateCourseGrade with null clears the grade in memory and storage',
+      () async {
+        await courseProvider.addCourse(
+          Course(
+            id: 'c_clear',
+            name: 'Calculus',
+            code: 'MATH101',
+            instructor: 'Prof. Newton',
+            color: const Color(0xFF000000),
+            credits: 3,
+            grade: 88.0,
+          ),
+        );
+        expect(courseProvider.averageGrade, 88.0);
+
+        await courseProvider.updateCourseGrade('c_clear', null);
+        expect(courseProvider.courses.single.grade, isNull);
+        expect(courseProvider.averageGrade, isNull);
+        expect(courseProvider.calculatedGpa, isNull);
+
+        // The cleared grade is what local storage holds too.
+        final stored = await LocalDbService(testUid).getCourses();
+        expect(stored.single.grade, isNull);
+        expect(stored.single.toMap()['grade'], isNull);
+      },
+    );
+
+    test('Course.copyWith keeps grade unless clearGrade is set', () {
+      final course = Course(
+        id: 'c',
+        name: 'n',
+        code: '',
+        instructor: '',
+        color: const Color(0xFF000000),
+        credits: 1,
+        grade: 70.0,
+      );
+      expect(course.copyWith(name: 'x').grade, 70.0);
+      expect(course.copyWith(grade: 90.0).grade, 90.0);
+      expect(course.copyWith(clearGrade: true).grade, isNull);
+    });
+
+    test(
       'addCourseFromSync updates in-memory list without duplicate entries',
       () async {
         final course = Course(

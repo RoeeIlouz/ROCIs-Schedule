@@ -427,9 +427,21 @@ class SettingsScreen extends StatelessWidget {
             ]),
 
             // 5. CROSS-APP ECOSYSTEM SECTION
-            if (themeProvider.enableTasksIntegration) ...[
-              _buildSectionHeader(context, l10n.translate('ecosystem_apps')),
-              _buildSectionCard(context, [
+            _buildSectionHeader(context, l10n.translate('ecosystem_apps')),
+            _buildSectionCard(context, [
+              SwitchListTile(
+                key: const ValueKey('tasks_link_switch'),
+                secondary: _buildLeadingIcon(
+                  context,
+                  Icons.hub_rounded,
+                  Colors.teal,
+                ),
+                title: Text(l10n.translate('tasks_link_setting')),
+                subtitle: Text(l10n.translate('tasks_link_setting_desc')),
+                value: themeProvider.tasksLinkEnabled,
+                onChanged: (v) => themeProvider.setTasksLinkEnabled(v),
+              ),
+              if (themeProvider.tasksSendActionsEnabled) ...[
                 ListTile(
                   leading: _buildLeadingIcon(
                     context,
@@ -466,8 +478,8 @@ class SettingsScreen extends StatelessWidget {
                     }
                   },
                 ),
-              ]),
-            ],
+              ],
+            ]),
 
             // GOOGLE CALENDAR SECTION (Android: needs native Google Sign-In)
             if (GoogleCalendarSyncService.isSupported) ...[

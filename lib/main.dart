@@ -121,24 +121,36 @@ class MyApp extends StatelessWidget {
             return s;
           },
         ),
-        ChangeNotifierProxyProvider<AuthService, SyncedTasksProvider>(
+        ChangeNotifierProxyProvider2<
+          AuthService,
+          ThemeProvider,
+          SyncedTasksProvider
+        >(
           create: (context) {
             final auth = context.read<AuthService>();
             return SyncedTasksProvider(
               email: auth.user?.email,
               uid: auth.user?.uid,
+              enabled: context.read<ThemeProvider>().tasksLinkEnabled,
             );
           },
-          update: (_, auth, previous) {
+          update: (_, auth, theme, previous) {
             final email = auth.user?.email;
             final uid = auth.user?.uid;
-            // AuthService notifies often; only refetch when the user changes.
+            final enabled = theme.tasksLinkEnabled;
+            // AuthService notifies often; only refetch when the user or the
+            // ROCIs Tasks switch changes.
             if (previous != null &&
                 previous.email == email &&
-                previous.uid == uid) {
+                previous.uid == uid &&
+                previous.enabled == enabled) {
               return previous;
             }
-            return SyncedTasksProvider(email: email, uid: uid);
+            return SyncedTasksProvider(
+              email: email,
+              uid: uid,
+              enabled: enabled,
+            );
           },
         ),
         ChangeNotifierProxyProvider2<

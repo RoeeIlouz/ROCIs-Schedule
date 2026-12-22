@@ -90,6 +90,7 @@ class Course {
     String? semester,
     String? icon,
     bool clearIcon = false,
+    bool clearGrade = false,
   }) {
     return Course(
       id: id ?? this.id,
@@ -98,7 +99,7 @@ class Course {
       instructor: instructor ?? this.instructor,
       color: color ?? this.color,
       credits: credits ?? this.credits,
-      grade: grade ?? this.grade,
+      grade: clearGrade ? null : (grade ?? this.grade),
       semester: semester ?? this.semester,
       icon: clearIcon ? null : (icon ?? this.icon),
     );
@@ -267,6 +268,31 @@ class CourseIcons {
     'sports': Icons.sports_soccer_rounded,
     'eco': Icons.eco_outlined,
     'edit': Icons.edit_note_rounded,
+    // Expanded general-purpose icons (shared with ROCIs Tasks)
+    'finance': Icons.account_balance_wallet_rounded,
+    'savings': Icons.savings_rounded,
+    'reading': Icons.auto_stories_rounded,
+    'headphones': Icons.headphones_rounded,
+    'brush': Icons.brush_rounded,
+    'camera': Icons.camera_alt_rounded,
+    'movie': Icons.movie_rounded,
+    'gaming': Icons.sports_esports_rounded,
+    'family': Icons.family_restroom_rounded,
+    'friends': Icons.groups_rounded,
+    'favorite': Icons.favorite_rounded,
+    'star': Icons.star_rounded,
+    'idea': Icons.lightbulb_rounded,
+    'rocket': Icons.rocket_launch_rounded,
+    'flag': Icons.flag_rounded,
+    'calendar': Icons.event_rounded,
+    'timer': Icons.timer_rounded,
+    'cooking': Icons.restaurant_menu_rounded,
+    'medication': Icons.medication_rounded,
+    'meditation': Icons.self_improvement_rounded,
+    'nature': Icons.park_rounded,
+    'camping': Icons.terrain_rounded,
+    'cleaning': Icons.cleaning_services_rounded,
+    'gift': Icons.card_giftcard_rounded,
   };
 }
 

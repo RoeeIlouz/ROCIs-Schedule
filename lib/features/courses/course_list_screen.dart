@@ -932,6 +932,7 @@ class _CourseListScreenState extends State<CourseListScreen> {
       text: course.grade != null ? course.grade.toString() : '',
     );
     final semesterName = _getSemesterDisplayName(course.semester, l10n);
+    String? gradeError;
 
     showModalBottomSheet(
       context: context,
@@ -1051,53 +1052,76 @@ class _CourseListScreenState extends State<CourseListScreen> {
               ],
               const SizedBox(height: 16),
               // Grade Setter
-              Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: gradeController,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
+              StatefulBuilder(
+                builder: (_, setGradeState) => Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: gradeController,
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        onChanged: (_) {
+                          if (gradeError != null) {
+                            setGradeState(() => gradeError = null);
+                          }
+                        },
+                        decoration: InputDecoration(
+                          labelText: l10n.translate('grade'),
+                          hintText: '92',
+                          errorText: gradeError,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 10,
+                          ),
+                        ),
                       ),
-                      decoration: InputDecoration(
-                        labelText: l10n.translate('grade'),
-                        hintText: '92',
-                        border: OutlineInputBorder(
+                    ),
+                    const SizedBox(width: 12),
+                    ElevatedButton(
+                      onPressed: () {
+                        final text = gradeController.text.trim();
+                        double? parsed;
+                        if (text.isNotEmpty) {
+                          // Accept a decimal comma as well as a point.
+                          parsed = double.tryParse(text.replaceAll(',', '.'));
+                          if (parsed == null ||
+                              !parsed.isFinite ||
+                              parsed < 0) {
+                            // Invalid input: keep the old grade, show why.
+                            setGradeState(
+                              () =>
+                                  gradeError = l10n.translate('invalid_number'),
+                            );
+                            return;
+                          }
+                        }
+                        // Empty field clears the grade (parsed stays null).
+                        context.read<CourseProvider>().updateCourseGrade(
+                          course.id,
+                          parsed,
+                        );
+                        Navigator.of(sheetContext).pop();
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: course.color,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 18,
+                          vertical: 14,
+                        ),
+                        shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 10,
-                        ),
                       ),
+                      child: Text(l10n.translate('set_grade')),
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  ElevatedButton(
-                    onPressed: () {
-                      final parsed = double.tryParse(
-                        gradeController.text.trim(),
-                      );
-                      context.read<CourseProvider>().updateCourseGrade(
-                        course.id,
-                        parsed,
-                      );
-                      Navigator.of(sheetContext).pop();
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: course.color,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 18,
-                        vertical: 14,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    child: Text(l10n.translate('set_grade')),
-                  ),
-                ],
+                  ],
+                ),
               ),
               const Divider(height: 32),
               Text(

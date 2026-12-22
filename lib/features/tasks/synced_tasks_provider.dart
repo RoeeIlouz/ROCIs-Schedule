@@ -8,11 +8,16 @@ class SyncedTasksProvider extends ChangeNotifier {
   final TasksFirestoreService _tasksService;
   final String? _email;
   final String? _uid;
+  final bool _enabled;
   StreamSubscription<Object?>? _tasksAuthSub;
   bool _disposed = false;
 
   String? get email => _email;
   String? get uid => _uid;
+
+  /// False when the user turned the ROCIs Tasks integration off in Settings:
+  /// nothing is fetched and [tasks] stays empty.
+  bool get enabled => _enabled;
 
   List<SyncedTask> _tasks = [];
   bool _isLoading = false;
@@ -29,10 +34,12 @@ class SyncedTasksProvider extends ChangeNotifier {
     String? email,
     String? uid,
     Stream<Object?>? tasksAuthChanges,
+    bool enabled = true,
   }) : _tasksService = tasksService ?? TasksFirestoreService(),
        _email = email,
-       _uid = uid {
-    if (uid != null) {
+       _uid = uid,
+       _enabled = enabled {
+    if (uid != null && enabled) {
       _tasksAuthSub =
           (tasksAuthChanges ?? TasksFirestoreService.authStateChanges()).listen(
             (_) => loadTasks(),
@@ -41,7 +48,7 @@ class SyncedTasksProvider extends ChangeNotifier {
   }
 
   Future<void> loadTasks() async {
-    if (_uid == null) return;
+    if (_uid == null || !_enabled) return;
     _isLoading = true;
     _errorMessage = null;
     _notify();

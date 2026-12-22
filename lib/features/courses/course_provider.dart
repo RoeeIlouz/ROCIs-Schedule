@@ -281,10 +281,16 @@ class CourseProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Sets the course's grade; a null [grade] clears it.
   Future<void> updateCourseGrade(String courseId, double? grade) async {
     final index = _courses.indexWhere((c) => c.id == courseId);
     if (index >= 0) {
-      await updateCourse(_courses[index].copyWith(grade: grade));
+      final current = _courses[index];
+      await updateCourse(
+        grade == null
+            ? current.copyWith(clearGrade: true)
+            : current.copyWith(grade: grade),
+      );
     }
   }
 

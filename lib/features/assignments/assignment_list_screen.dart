@@ -209,7 +209,7 @@ class _AssignmentListScreenState extends State<AssignmentListScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: _buildMoodleBanner(context, l10n),
               ),
-              if (allAssignments.isNotEmpty)
+              if (allAssignments.isNotEmpty && themeProvider.tasksLinkEnabled)
                 const Padding(
                   padding: EdgeInsets.symmetric(horizontal: 16),
                   child: TasksPromoBanner(),
@@ -795,7 +795,7 @@ class _AssignmentListScreenState extends State<AssignmentListScreen> {
                 ),
               ),
               const SizedBox(width: 4),
-              if (themeProvider.enableTasksIntegration)
+              if (themeProvider.tasksSendActionsEnabled)
                 IconButton(
                   icon: Icon(
                     Icons.outbox_rounded,

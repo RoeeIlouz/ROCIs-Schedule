@@ -199,7 +199,7 @@ extension _ScheduleDayList on _ScheduleScreenState {
                     ),
                     if (context
                         .watch<ThemeProvider>()
-                        .enableTasksIntegration) ...[
+                        .tasksSendActionsEnabled) ...[
                       IconButton(
                         icon: Icon(
                           Icons.outbox_rounded,
