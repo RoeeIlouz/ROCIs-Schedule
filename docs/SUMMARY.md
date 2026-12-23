@@ -1,3 +1,13 @@
+## Readable Status Bar Icons - 2026-12-23 (Patch 1 on 0.0.10+21)
+
+#### Problems & User Requirements
+* Status bar icons were white on the light theme's background and hard to see.
+
+#### Solutions Applied
+* **Cause:** AppBars have a transparent background, which Flutter's `AppBar` reads as black, so it always picked light icons. Screens without an AppBar set no style.
+* **Fix:** `AppTheme.statusBarStyle` is set on both `AppBarTheme`s and, through `AppTheme.statusBarBuilder` in `main.dart`, on every other screen. The QR scanner keeps light icons over the camera.
+* Tests in `status_bar_style_test.dart`. Dart-only. Not checked on a device.
+
 ## New Course Icons And Colors, ROCIs Tasks Switch, Clearable Grades - 2026-12-22 (0.0.10+21, Internal Testing)
 
 #### Problems & User Requirements

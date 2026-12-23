@@ -5,6 +5,11 @@ All notable user-facing changes to ROCIs Schedule are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.0.10+21] - 2026-12-23 (Patch 1)
+
+### Fixed
+- Status bar icons (clock, battery, signal) are now dark on light screens, so you can see them. They stay light in the dark and AMOLED themes.
+
 ## [0.0.10+21] - 2026-12-22
 
 ### Added

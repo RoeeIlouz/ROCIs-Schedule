@@ -1,5 +1,6 @@
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class AppDesignTokens extends ThemeExtension<AppDesignTokens> {
@@ -217,6 +218,28 @@ class AppTheme {
         );
   }
 
+  /// Status bar icons that stay readable on a [background] of that brightness:
+  /// dark icons on light screens, light icons on dark ones.
+  static SystemUiOverlayStyle statusBarStyle(Brightness background) {
+    final icons = background == Brightness.light
+        ? Brightness.dark
+        : Brightness.light;
+    return SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: icons,
+      statusBarBrightness: background, // iOS
+    );
+  }
+
+  /// `MaterialApp.builder` that styles the status bar for screens without an
+  /// AppBar. AppBars, and screens with their own region, override it.
+  static Widget statusBarBuilder(BuildContext context, Widget? child) {
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: statusBarStyle(Theme.of(context).brightness),
+      child: child ?? const SizedBox.shrink(),
+    );
+  }
+
   static ThemeData lightTheme(ColorScheme? dynamicColorScheme) {
     final baseScheme = dynamicColorScheme ?? brandScheme(Brightness.light);
 
@@ -275,6 +298,9 @@ class AppTheme {
         ),
       ],
       appBarTheme: AppBarTheme(
+        // Set explicitly: AppBar reads its transparent background as black
+        // and would always pick light icons.
+        systemOverlayStyle: statusBarStyle(Brightness.light),
         backgroundColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
@@ -599,6 +625,7 @@ class AppTheme {
         ),
       ],
       appBarTheme: AppBarTheme(
+        systemOverlayStyle: statusBarStyle(Brightness.dark),
         backgroundColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,

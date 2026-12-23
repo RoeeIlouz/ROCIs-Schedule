@@ -5,6 +5,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:rocis_schedule/features/courses/services/course_share_service.dart';
 import 'package:rocis_schedule/features/courses/widgets/import_course_preview_sheet.dart';
 import 'package:rocis_schedule/shared/l10n/app_localizations.dart';
+import 'package:rocis_schedule/shared/theme/app_theme.dart';
 import 'package:rocis_schedule/shared/widgets/glass_container.dart';
 
 class CourseQrScannerScreen extends StatefulWidget {
@@ -163,298 +164,302 @@ class _CourseQrScannerScreenState extends State<CourseQrScannerScreen>
     final size = MediaQuery.of(context).size;
     final scanBoxSize = (size.width * 0.72).clamp(240.0, 320.0);
 
-    return Scaffold(
-      backgroundColor: Colors.black,
-      body: Stack(
-        children: [
-          // 1. Camera Viewfinder
-          MobileScanner(
-            controller: _controller,
-            onDetect: (capture) {
-              if (_isProcessing) return;
-              for (final barcode in capture.barcodes) {
-                final raw = barcode.rawValue;
-                if (raw != null && raw.isNotEmpty) {
-                  _handleBarcodeString(raw);
-                  break;
+    // The camera view is dark in every theme.
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: AppTheme.statusBarStyle(Brightness.dark),
+      child: Scaffold(
+        backgroundColor: Colors.black,
+        body: Stack(
+          children: [
+            // 1. Camera Viewfinder
+            MobileScanner(
+              controller: _controller,
+              onDetect: (capture) {
+                if (_isProcessing) return;
+                for (final barcode in capture.barcodes) {
+                  final raw = barcode.rawValue;
+                  if (raw != null && raw.isNotEmpty) {
+                    _handleBarcodeString(raw);
+                    break;
+                  }
                 }
-              }
-            },
-            errorBuilder: (context, error) {
-              return Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(32.0),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.videocam_off_rounded,
-                        size: 64,
-                        color: Colors.white70,
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        l10n.translate('camera_permission_required'),
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w500,
+              },
+              errorBuilder: (context, error) {
+                return Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(32.0),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.videocam_off_rounded,
+                          size: 64,
+                          color: Colors.white70,
                         ),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            },
-          ),
-
-          // 2. Viewfinder Overlay Mask
-          ColorFiltered(
-            colorFilter: ColorFilter.mode(
-              Colors.black.withValues(alpha: 0.65),
-              BlendMode.srcOut,
-            ),
-            child: Stack(
-              children: [
-                Container(
-                  decoration: const BoxDecoration(
-                    color: Colors.transparent,
-                  ),
-                  width: double.infinity,
-                  height: double.infinity,
-                ),
-                Align(
-                  alignment: Alignment.center,
-                  child: Container(
-                    width: scanBoxSize,
-                    height: scanBoxSize,
-                    decoration: BoxDecoration(
-                      color: Colors.black,
-                      borderRadius: BorderRadius.circular(24),
+                        const SizedBox(height: 16),
+                        Text(
+                          l10n.translate('camera_permission_required'),
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                ),
-              ],
+                );
+              },
             ),
-          ),
 
-          // 3. Viewfinder Rounded Framing Border & Laser
-          Align(
-            alignment: Alignment.center,
-            child: Container(
-              width: scanBoxSize,
-              height: scanBoxSize,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(
-                  color: primary.withValues(alpha: 0.8),
-                  width: 2.5,
-                ),
+            // 2. Viewfinder Overlay Mask
+            ColorFiltered(
+              colorFilter: ColorFilter.mode(
+                Colors.black.withValues(alpha: 0.65),
+                BlendMode.srcOut,
               ),
               child: Stack(
                 children: [
-                  // Corner Highlights
-                  ..._buildCornerMarkers(primary),
+                  Container(
+                    decoration: const BoxDecoration(
+                      color: Colors.transparent,
+                    ),
+                    width: double.infinity,
+                    height: double.infinity,
+                  ),
+                  Align(
+                    alignment: Alignment.center,
+                    child: Container(
+                      width: scanBoxSize,
+                      height: scanBoxSize,
+                      decoration: BoxDecoration(
+                        color: Colors.black,
+                        borderRadius: BorderRadius.circular(24),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
 
-                  // Animated Scanning Laser Line
-                  AnimatedBuilder(
-                    animation: _scanAnimation,
-                    builder: (context, child) {
-                      return Positioned(
-                        top: scanBoxSize * _scanAnimation.value,
-                        left: 12,
-                        right: 12,
-                        child: Container(
-                          height: 2.5,
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [
-                                primary.withValues(alpha: 0.0),
-                                primary,
-                                primary.withValues(alpha: 0.0),
+            // 3. Viewfinder Rounded Framing Border & Laser
+            Align(
+              alignment: Alignment.center,
+              child: Container(
+                width: scanBoxSize,
+                height: scanBoxSize,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(
+                    color: primary.withValues(alpha: 0.8),
+                    width: 2.5,
+                  ),
+                ),
+                child: Stack(
+                  children: [
+                    // Corner Highlights
+                    ..._buildCornerMarkers(primary),
+
+                    // Animated Scanning Laser Line
+                    AnimatedBuilder(
+                      animation: _scanAnimation,
+                      builder: (context, child) {
+                        return Positioned(
+                          top: scanBoxSize * _scanAnimation.value,
+                          left: 12,
+                          right: 12,
+                          child: Container(
+                            height: 2.5,
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                colors: [
+                                  primary.withValues(alpha: 0.0),
+                                  primary,
+                                  primary.withValues(alpha: 0.0),
+                                ],
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: primary.withValues(alpha: 0.8),
+                                  blurRadius: 10,
+                                  spreadRadius: 2,
+                                ),
                               ],
                             ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: primary.withValues(alpha: 0.8),
-                                blurRadius: 10,
-                                spreadRadius: 2,
+                          ),
+                        );
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            // 4. Top Header & Controls
+            SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                child: Row(
+                  children: [
+                    GlassContainer(
+                      borderRadius: BorderRadius.circular(30),
+                      opacity: 0.25,
+                      child: IconButton(
+                        icon: const Icon(Icons.arrow_back_rounded,
+                            color: Colors.white),
+                        onPressed: () => Navigator.pop(context),
+                        tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                      ),
+                    ),
+                    const Spacer(),
+                    // Torch Toggle
+                    GlassContainer(
+                      borderRadius: BorderRadius.circular(30),
+                      opacity: 0.25,
+                      child: IconButton(
+                        icon: Icon(
+                          _isTorchOn
+                              ? Icons.flash_on_rounded
+                              : Icons.flash_off_rounded,
+                          color: _isTorchOn ? Colors.amber : Colors.white,
+                        ),
+                        onPressed: () async {
+                          HapticFeedback.lightImpact();
+                          await _controller.toggleTorch();
+                          setState(() {
+                            _isTorchOn = !_isTorchOn;
+                          });
+                        },
+                        tooltip: _isTorchOn
+                            ? l10n.translate('turn_off_flash')
+                            : l10n.translate('turn_on_flash'),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    // Flip Camera Toggle
+                    GlassContainer(
+                      borderRadius: BorderRadius.circular(30),
+                      opacity: 0.25,
+                      child: IconButton(
+                        icon: const Icon(Icons.flip_camera_ios_rounded,
+                            color: Colors.white),
+                        onPressed: () async {
+                          HapticFeedback.lightImpact();
+                          await _controller.switchCamera();
+                          setState(() {
+                            _cameraFacing = _cameraFacing == CameraFacing.back
+                                ? CameraFacing.front
+                                : CameraFacing.back;
+                          });
+                        },
+                        tooltip: l10n.translate('flip_camera'),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            // 5. Instruction & Gallery Import Button
+            Positioned(
+              left: 24,
+              right: 24,
+              bottom: 40,
+              child: SafeArea(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      l10n.translate('scan_course_qr'),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        shadows: [
+                          Shadow(color: Colors.black54, blurRadius: 8),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      l10n.translate('offline_direct_course_desc'),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.75),
+                        fontSize: 12,
+                        shadows: const [
+                          Shadow(color: Colors.black54, blurRadius: 8),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    GlassContainer(
+                      borderRadius: BorderRadius.circular(16),
+                      tintColor: primary,
+                      opacity: 0.25,
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(16),
+                        onTap: _pickImageFromGallery,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 20, vertical: 12),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.photo_library_outlined,
+                                color: Colors.white,
+                                size: 20,
+                              ),
+                              const SizedBox(width: 10),
+                              Text(
+                                l10n.translate('pick_from_gallery'),
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 14,
+                                ),
                               ),
                             ],
                           ),
                         ),
-                      );
-                    },
-                  ),
-                ],
-              ),
-            ),
-          ),
-
-          // 4. Top Header & Controls
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: Row(
-                children: [
-                  GlassContainer(
-                    borderRadius: BorderRadius.circular(30),
-                    opacity: 0.25,
-                    child: IconButton(
-                      icon: const Icon(Icons.arrow_back_rounded,
-                          color: Colors.white),
-                      onPressed: () => Navigator.pop(context),
-                      tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-                    ),
-                  ),
-                  const Spacer(),
-                  // Torch Toggle
-                  GlassContainer(
-                    borderRadius: BorderRadius.circular(30),
-                    opacity: 0.25,
-                    child: IconButton(
-                      icon: Icon(
-                        _isTorchOn
-                            ? Icons.flash_on_rounded
-                            : Icons.flash_off_rounded,
-                        color: _isTorchOn ? Colors.amber : Colors.white,
-                      ),
-                      onPressed: () async {
-                        HapticFeedback.lightImpact();
-                        await _controller.toggleTorch();
-                        setState(() {
-                          _isTorchOn = !_isTorchOn;
-                        });
-                      },
-                      tooltip: _isTorchOn
-                          ? l10n.translate('turn_off_flash')
-                          : l10n.translate('turn_on_flash'),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  // Flip Camera Toggle
-                  GlassContainer(
-                    borderRadius: BorderRadius.circular(30),
-                    opacity: 0.25,
-                    child: IconButton(
-                      icon: const Icon(Icons.flip_camera_ios_rounded,
-                          color: Colors.white),
-                      onPressed: () async {
-                        HapticFeedback.lightImpact();
-                        await _controller.switchCamera();
-                        setState(() {
-                          _cameraFacing = _cameraFacing == CameraFacing.back
-                              ? CameraFacing.front
-                              : CameraFacing.back;
-                        });
-                      },
-                      tooltip: l10n.translate('flip_camera'),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-
-          // 5. Instruction & Gallery Import Button
-          Positioned(
-            left: 24,
-            right: 24,
-            bottom: 40,
-            child: SafeArea(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    l10n.translate('scan_course_qr'),
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      shadows: [
-                        Shadow(color: Colors.black54, blurRadius: 8),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    l10n.translate('offline_direct_course_desc'),
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.75),
-                      fontSize: 12,
-                      shadows: const [
-                        Shadow(color: Colors.black54, blurRadius: 8),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  GlassContainer(
-                    borderRadius: BorderRadius.circular(16),
-                    tintColor: primary,
-                    opacity: 0.25,
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(16),
-                      onTap: _pickImageFromGallery,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 20, vertical: 12),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(
-                              Icons.photo_library_outlined,
-                              color: Colors.white,
-                              size: 20,
-                            ),
-                            const SizedBox(width: 10),
-                            Text(
-                              l10n.translate('pick_from_gallery'),
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14,
-                              ),
-                            ),
-                          ],
-                        ),
                       ),
                     ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-
-          // 6. Processing Indicator
-          if (_isProcessing)
-            Container(
-              color: Colors.black54,
-              child: Center(
-                child: GlassContainer(
-                  padding: const EdgeInsets.all(24),
-                  borderRadius: BorderRadius.circular(16),
-                  opacity: 0.4,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      CircularProgressIndicator(color: primary),
-                      const SizedBox(height: 16),
-                      Text(
-                        l10n.translate('gcal_syncing'),
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
+                  ],
                 ),
               ),
             ),
-        ],
+
+            // 6. Processing Indicator
+            if (_isProcessing)
+              Container(
+                color: Colors.black54,
+                child: Center(
+                  child: GlassContainer(
+                    padding: const EdgeInsets.all(24),
+                    borderRadius: BorderRadius.circular(16),
+                    opacity: 0.4,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        CircularProgressIndicator(color: primary),
+                        const SizedBox(height: 16),
+                        Text(
+                          l10n.translate('gcal_syncing'),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }

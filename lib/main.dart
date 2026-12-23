@@ -243,6 +243,7 @@ class MyApp extends StatelessWidget {
                   isAmoled: themeProvider.isAmoled,
                 ),
                 themeMode: themeProvider.themeMode,
+                builder: AppTheme.statusBarBuilder,
                 routerConfig: AppRouter.router,
                 locale: themeProvider.locale,
                 localizationsDelegates: const [
